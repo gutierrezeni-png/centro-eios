@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Centro meteorológico · E.I.O. Salina Cruz</title>
-<meta name="description" content="Pronóstico local, presas y ríos, mapas de lluvia y viento y carta sinóptica de Guerrero a Chiapas.">
-<meta name="theme-color" content="#0E2A44">
+<meta name="description" content="Boletín del día, viento, oleaje, lluvia, puertos, sistemas, pronóstico por hora y presas de Guerrero a Chiapas.">
+<meta name="theme-color" content="#071322">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -14,266 +14,145 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gutierrezeni-png.github.io/centro-eios/">
 <meta property="og:title" content="Pronóstico EIOS · Centro meteorológico E.I.O. Salina Cruz">
-<meta property="og:description" content="Pronóstico local, presas y ríos, mapas de lluvia y viento y carta sinóptica de Guerrero a Chiapas.">
+<meta property="og:description" content="Boletín del día, viento, oleaje, lluvia, puertos, sistemas, pronóstico por hora y presas de Guerrero a Chiapas.">
 <meta property="og:image" content="https://gutierrezeni-png.github.io/centro-eios/vista-previa.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Paleta de la Armada y de cada app: turquesa pronóstico, verde presas, ámbar mapas, índigo carta. */
+/* Estilo naval: azul marino con acentos dorados; un color por tema en los botones redondos. */
 :root {
-  --fondo: #E9EFF3; --barra: #0E2A44; --barra-texto: #F2F6F9; --panel: #FFFFFF;
-  --texto: #15212C; --tenue: #5A6B79; --linea: #CDD8E0;
-  --pronostico: #2A9D96; --presas: #2F7D5B; --mapas: #B5722A; --carta: #4F5BD5; --boletin: #E8A33D;
-  --enfoque: #2A9D96; color-scheme: light;
+  --fondo: #0A1A2F; --barra: #071322; --tarjeta: #102A47; --linea: #1F3E60;
+  --oro: #C9A227; --oro-claro: #E9C95A; --crema: #F2E3B0; --texto: #EAF2F5; --tenue: #9FB2C3;
+  --verde: #4CAF7A; --ambar: #E8A33D; --naranja: #E07B39; --rojo: #D9534F; --gris: #7A8B99;
+  color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --fondo: #0C141B; --barra: #08192A; --panel: #121D27; --texto: #E3EAF0; --tenue: #93A4B3;
-    --linea: #253545; --pronostico: #4CC3BB; --presas: #5BB58C; --mapas: #E0A15A; --carta: #8E96F0; --boletin: #F0B95A;
-    --enfoque: #4CC3BB; color-scheme: dark;
-  }
-}
-:root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); }
-*, *::before, *::after { box-sizing: inherit; }
-html, body { height: 100%; margin: 0; }
-body {
-  background: var(--fondo); color: var(--texto);
-  font: 15px/1.4 "Barlow", "Segoe UI", system-ui, sans-serif;
-  display: grid; grid-template-columns: 250px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
-}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--fondo); color: var(--texto); font: 15px/1.45 system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  min-height: 100vh; min-height: 100dvh; }
+button { font: inherit; color: inherit; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--oro-claro); outline-offset: 2px; }
 
-/* ---------- menú lateral (PC) ---------- */
-aside {
-  background: var(--barra); color: var(--barra-texto);
-  display: flex; flex-direction: column; min-height: 0; overflow-y: auto;
-}
-.marca { padding: 16px 16px 12px; border-bottom: 1px solid rgba(255,255,255,.12); }
-.marca h1 { margin: 0; font: 700 1.3rem/1.05 "Barlow Condensed", "Arial Narrow", sans-serif; }
-.marca p { margin: 4px 0 0; font-size: .8rem; opacity: .7; }
-nav.menu { display: flex; flex-direction: column; gap: 4px; padding: 12px 10px; }
-nav.menu button {
-  display: grid; grid-template-columns: 36px 1fr; align-items: center; column-gap: 10px;
-  width: 100%; text-align: left; background: transparent; color: var(--barra-texto);
-  border: 0; border-left: 4px solid transparent; border-radius: 8px; padding: 9px 10px 9px 8px; cursor: pointer;
-  font: inherit;
-}
-nav.menu button:hover { background: rgba(255,255,255,.07); }
-nav.menu button[aria-current="page"] { background: rgba(255,255,255,.13); border-left-color: var(--acento); }
-nav.menu .ico {
-  grid-row: span 2; width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center;
-  background: color-mix(in srgb, var(--acento) 30%, transparent); color: #fff;
-}
-nav.menu .ico svg { width: 21px; height: 21px; }
-nav.menu .nombre { font: 600 1rem/1.15 "Barlow", sans-serif; }
-nav.menu .detalle { font-size: .76rem; opacity: .68; }
-[data-app="pronostico"] { --acento: var(--pronostico); }
-[data-app="presas"] { --acento: var(--presas); }
-[data-app="mapas"] { --acento: var(--mapas); }
-[data-app="carta"] { --acento: var(--carta); }
-[data-app="boletin"] { --acento: var(--boletin); }
-[data-app="sugerencias"] { --acento: #2A9D96; }
-.pie { margin-top: auto; padding: 14px 16px 16px; border-top: 1px solid rgba(255,255,255,.12);
-  display: flex; flex-direction: column; gap: 10px; }
-.reloj { font: 600 1.5rem/1 "Barlow Condensed", sans-serif; }
-.reloj small { display: block; font: 400 .78rem "Barlow", sans-serif; opacity: .7; margin-top: 3px; }
-.botones { display: flex; gap: 8px; flex-wrap: wrap; }
-.boton {
-  background: var(--pronostico); color: #fff; border: 0; border-radius: 8px; padding: 7px 14px;
-  font: 600 .9rem "Barlow", sans-serif; cursor: pointer;
-}
-.boton.instalar { background: #E8A33D; color: #15212C; }
-.visitas { font-size: .76rem; opacity: .75; margin-top: 8px; }
-.sug { flex: 1; overflow: auto; background: #fff; border-radius: 10px; padding: 18px 20px; color: #15212C; }
-.sug h3 { margin: 0 0 6px; font-size: 1.15rem; }
-.sug p { margin: 0 0 10px; line-height: 1.45; color: #3B4B58; }
+/* ---------- encabezado ---------- */
+header.barra { position: sticky; top: 0; z-index: 5; background: var(--barra); border-bottom: 2px solid var(--oro);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; display: flex; align-items: center; gap: 10px; }
+header.barra h1 { margin: 0; font-size: 1.15rem; color: var(--oro-claro); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+header.barra .reloj { margin-left: auto; font-size: .8rem; color: var(--tenue); white-space: nowrap; }
+.boton { border: 1px solid var(--oro); background: transparent; color: var(--crema); border-radius: 8px;
+  padding: 5px 10px; font-size: .82rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.boton.lleno { background: var(--oro); color: var(--fondo); }
+
+/* ---------- inicio ---------- */
+#inicio { max-width: 720px; margin: 0 auto; padding: 4px 12px calc(20px + env(safe-area-inset-bottom, 0px)); }
+.cap { color: var(--oro); font-weight: 700; font-size: .88rem; margin: 16px 4px 8px; }
+.bol { background: linear-gradient(160deg, #14365A, var(--tarjeta)); border: 1.5px solid var(--oro); border-radius: 14px; padding: 13px 15px; }
+.bol .tt { display: flex; align-items: center; gap: 8px; color: var(--oro-claro); font-weight: 700; font-size: 1.02rem; margin-bottom: 6px; }
+.bol .tt small { margin-left: auto; color: var(--tenue); font-weight: 400; font-size: .74rem; }
+.bol .lin { font-size: .92rem; margin: 3px 0; }
+.pill { display: inline-block; padding: 1px 9px; border-radius: 10px; font-weight: 700; font-size: .76rem; color: #0A1A2F; background: var(--c, var(--gris)); }
+.acc { display: flex; gap: 8px; margin-top: 12px; }
+.acc button { flex: 1; border: 0; border-radius: 10px; padding: 10px 6px; font-weight: 700; font-size: .9rem; cursor: pointer; }
+.acc .ver { background: var(--oro); color: var(--fondo); }
+.acc .wa { background: #25A35A; color: #fff; }
+.temas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 4px; padding: 4px 0; }
+.tema { background: none; border: 0; cursor: pointer; text-align: center; padding: 4px 0; position: relative; }
+.tema .i { position: relative; display: inline-flex; width: 60px; height: 60px; border-radius: 50%; align-items: center; justify-content: center;
+  font-size: 27px; border: 2px solid var(--oro); box-shadow: 0 3px 10px rgba(0,0,0,.45);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 72%, #fff), var(--c)); }
+.tema .punto { position: absolute; top: 0; right: -2px; width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--fondo); background: var(--e); display: none; }
+.tema .n { display: block; font-size: .78rem; margin-top: 7px; color: var(--crema); font-weight: 700; line-height: 1.2; }
+.tema .e { display: block; font-size: .68rem; color: var(--tenue); margin-top: 2px; min-height: 1em; }
+.creditos { margin: 26px 4px 0; font-size: .74rem; color: var(--tenue); text-align: center; line-height: 1.5; }
+.creditos b { color: var(--crema); font-weight: 600; }
+.creditos .piloto { display: inline-block; margin-top: 4px; background: var(--ambar); color: #0A1A2F; font-weight: 700; border-radius: 6px; padding: 1px 8px; }
+.visitas { margin-top: 4px; }
+
+/* ---------- pantalla de un tema ---------- */
+#vista { display: none; flex-direction: column; height: 100vh; height: 100dvh; }
+body.en-tema #inicio, body.en-tema header.barra { display: none; }
+body.en-tema #vista { display: flex; }
+.cabeza { background: var(--barra); border-bottom: 2px solid var(--oro); padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
+  display: flex; align-items: center; gap: 10px; }
+.cabeza .atras { background: none; border: 0; color: var(--oro-claro); font-size: 1.7rem; line-height: 1; padding: 0 6px 2px 0; cursor: pointer; }
+.cabeza .mini { display: inline-flex; width: 34px; height: 34px; border-radius: 50%; align-items: center; justify-content: center; font-size: 17px;
+  border: 1.5px solid var(--oro); background: var(--c); flex-shrink: 0; }
+.cabeza h2 { margin: 0; font-size: 1.15rem; color: var(--oro-claro); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cabeza .pill { margin-left: auto; flex-shrink: 0; }
+.chips { display: flex; gap: 6px; padding: 10px 12px 8px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex-shrink: 0; border: 1px solid color-mix(in srgb, var(--oro) 55%, transparent); color: var(--crema); background: transparent;
+  border-radius: 16px; padding: 6px 13px; font-size: .84rem; cursor: pointer; }
+.chip[aria-selected="true"] { background: var(--oro); border-color: var(--oro); color: var(--fondo); font-weight: 700; }
+.chips:has(.chip:only-child) { display: none; }
+.marco { flex: 1; min-height: 0; margin: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); border-radius: 12px; overflow: hidden;
+  border: 1px solid var(--linea); background: #fff; position: relative; }
+.marco iframe { width: 100%; height: 100%; border: 0; display: block; }
+.marco .cargando { position: absolute; inset: 0; display: grid; place-items: center; color: #5A6B79; font-size: .9rem; pointer-events: none; }
+.sug { height: 100%; overflow: auto; background: #fff; color: #15212C; padding: 16px 18px; }
+.sug h3 { margin: 0 0 6px; }
+.sug p { margin: 0 0 10px; color: #3B4B58; }
 .sug iframe { width: 100%; min-height: 1150px; border: 0; }
-.sug .pendiente { border: 1px dashed #B8C4CC; border-radius: 8px; padding: 14px; color: #5A6B79; }
+.pie-tema { display: flex; gap: 8px; justify-content: flex-end; padding: 0 12px 8px; margin-top: -4px; }
+.pie-tema a, .pie-tema button { font-size: .76rem; color: var(--tenue); background: none; border: 0; text-decoration: underline; cursor: pointer; }
 
-/* ---------- área de la app ---------- */
-main { min-height: 0; display: flex; flex-direction: column; padding: 12px; }
-.app {
-  flex: 1; min-height: 0; display: none; flex-direction: column;
-  background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; overflow: hidden;
-}
-.app.activa { display: flex; }
-.cabeza {
-  display: flex; align-items: center; gap: 10px; padding: 9px 14px;
-  border-top: 5px solid var(--acento); border-bottom: 1px solid var(--linea);
-}
-.cabeza h2 { margin: 0; font: 700 1.3rem/1.1 "Barlow Condensed", sans-serif; }
-.cabeza p { margin: 1px 0 0; font-size: .84rem; color: var(--tenue); }
-.acciones { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.estado { font-size: .78rem; color: var(--tenue); white-space: nowrap; }
-.acciones a, .acciones button {
-  border: 1px solid var(--linea); background: transparent; color: var(--texto); text-decoration: none;
-  padding: 5px 11px; border-radius: 7px; font: 500 .86rem "Barlow", sans-serif; cursor: pointer; white-space: nowrap;
-}
-.acciones a:hover, .acciones button:hover { border-color: var(--acento); }
-.app iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; }
+.aviso { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  background: var(--barra); color: var(--texto); border: 1px solid var(--oro); padding: 9px 16px; border-radius: 8px; font-size: .9rem; z-index: 20; }
+#boletinOculto { position: absolute; width: 1px; height: 1px; border: 0; opacity: 0; pointer-events: none; left: -9999px; }
 
-.aviso {
-  position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
-  background: var(--barra); color: var(--barra-texto); padding: 9px 16px; border-radius: 8px; font-size: .9rem;
-  box-shadow: 0 4px 14px rgba(0,0,0,.3); z-index: 20;
+@media (min-width: 900px) {
+  .temas { grid-template-columns: repeat(8, 1fr); }
+  .marco { margin: 0 auto 12px; width: calc(100% - 24px); max-width: 1200px; }
+  .chips { justify-content: center; }
 }
-button:focus-visible, a:focus-visible { outline: 3px solid var(--enfoque); outline-offset: 2px; }
-
-/* ---------- celular y tableta: barra arriba y menú abajo ---------- */
-@media (max-width: 900px) {
-  body { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; }
-  aside { display: contents; }
-  .marca { grid-row: 1; background: var(--barra); color: var(--barra-texto); display: flex; align-items: center;
-    gap: 10px; padding: 9px 12px; border: 0; }
-  .marca h1 { font-size: 1.12rem; }
-  .marca p { display: none; }
-  .pie { grid-row: 1; grid-column: 2; background: var(--barra); flex-direction: row; align-items: center;
-    border: 0; padding: 0 12px 0 6px; margin: 0; color: var(--barra-texto); }
-  .reloj { font-size: 1.05rem; }
-  .reloj small { display: none; }
-  .boton { padding: 6px 10px; font-size: .84rem; }
-  main { grid-row: 2; grid-column: 1 / -1; padding: 8px; }
-  nav.menu {
-    grid-row: 3; grid-column: 1 / -1; flex-direction: row; gap: 0; padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
-    background: var(--barra); border-top: 1px solid rgba(255,255,255,.12);
-  }
-  nav.menu button {
-    grid-template-columns: 1fr; justify-items: center; row-gap: 2px; text-align: center;
-    border-left: 0; border-top: 3px solid transparent; border-radius: 0; padding: 6px 2px 4px; color: var(--barra-texto);
-  }
-  nav.menu button[aria-current="page"] { border-top-color: var(--acento); background: rgba(255,255,255,.1); }
-  nav.menu .ico { grid-row: auto; width: 30px; height: 26px; background: transparent; }
-  nav.menu button[aria-current="page"] .ico { background: color-mix(in srgb, var(--acento) 35%, transparent); }
-  nav.menu .nombre { font-size: .8rem; }
-  nav.menu .detalle, nav.menu .largo { display: none; }
-  .cabeza { padding: 7px 10px; }
-  .cabeza h2 { font-size: 1.1rem; }
-  .cabeza p, .acciones a.abrir, .estado { display: none; }
-}
-/* Encabezado sobre la barra en el celular: marca a la izquierda, reloj y botones a la derecha */
-@media (max-width: 900px) { .marca { grid-column: 1; min-width: 0; } .marca h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
-@media (max-width: 900px) { .marca h1 .largo { display: none; } }
-@media (max-width: 360px) { .reloj { display: none; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 360px) { header.barra .reloj { display: none; } .tema .i { width: 52px; height: 52px; font-size: 23px; } }
 </style>
 </head>
 <body>
-<aside>
-  <div class="marca">
-    <div>
-      <h1>Centro meteorológico<span class="largo"> E.I.O. Salina Cruz</span></h1>
-      <p>Jurisdicción de Guerrero a Chiapas</p>
-    </div>
-  </div>
 
-  <nav class="menu" aria-label="Apps">
-    <button type="button" data-app="boletin">
-      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
-      <span class="nombre">Boletín<span class="largo"> del día</span></span>
-      <span class="detalle">Resumen, puertos y qué viene</span>
-    </button>
-    <button type="button" data-app="pronostico">
-      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 2v1.5M2 8h1.5M3.8 3.8l1 1M12.2 3.8l-1 1"/><path d="M7 19h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.6A3.2 3.2 0 0 0 7 19z"/></svg></span>
-      <span class="nombre">Pronóstico<span class="largo"> local</span></span>
-      <span class="detalle">Salina Cruz, San Dionisio, Capitanía</span>
-    </button>
-    <button type="button" data-app="presas">
-      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.2 6 7.4 6 10.5A6 6 0 0 1 6 13.5C6 10.4 8.5 7.2 12 3z"/><path d="M9 14.5a3 3 0 0 0 3 2.5"/></svg></span>
-      <span class="nombre">Presas<span class="largo"> y ríos</span></span>
-      <span class="detalle">Niveles CONAGUA</span>
-    </button>
-    <button type="button" data-app="mapas">
-      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span>
-      <span class="nombre">Mapas<span class="largo"> lluvia y viento</span></span>
-      <span class="detalle">4 días y sistemas oceánicos</span>
-    </button>
-    <button type="button" data-app="carta">
-      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9c3-3 6-3 9 0s6 3 9 0"/><path d="M3 15c3-3 6-3 9 0s6 3 9 0"/><path d="M7 20l2-3M14 20l2-3"/></svg></span>
-      <span class="nombre">Carta<span class="largo"> sinóptica</span></span>
-      <span class="detalle">Sistemas y Tehuantepecer</span>
-    </button>
-    <button type="button" data-app="sugerencias">
-      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></span>
-      <span class="nombre">Comentarios</span>
-      <span class="detalle">Observaciones y sugerencias</span>
-    </button>
-  </nav>
+<header class="barra">
+  <h1>Pronóstico EIOS</h1>
+  <span class="reloj" id="hora">--:--</span>
+  <button type="button" id="instalar" class="boton lleno" hidden>Instalar app</button>
+  <button type="button" id="compartir" class="boton">Compartir</button>
+</header>
 
-  <div class="pie">
-    <div class="reloj"><span id="hora">--:--</span><small>hora del Istmo</small></div>
-    <div class="botones">
-      <button type="button" id="instalar" class="boton instalar" hidden>Instalar app</button>
-      <button type="button" id="compartir" class="boton">Compartir</button>
+<main id="inicio">
+  <div class="cap">Boletín del día</div>
+  <section class="bol" aria-label="Boletín del día">
+    <div class="tt">📋 Boletín del día <small id="bolHora">cargando…</small></div>
+    <div id="bolLineas"><div class="lin">Cargando datos…</div></div>
+    <div class="acc">
+      <button type="button" class="ver" id="verBoletin">Ver boletín</button>
+      <button type="button" class="wa" id="waBoletin">Enviar por WhatsApp</button>
     </div>
-    <div class="visitas" id="visitas" hidden></div>
-  </div>
-</aside>
-
-<main>
-  <section class="app" data-app="boletin" aria-label="Boletín del día">
-    <div class="cabeza">
-      <div><h2>Boletín del día</h2><p>Condiciones actuales, semáforo de puertos, lo que viene y texto para compartir</p></div>
-      <div class="acciones"><span class="estado"></span>
-        <button type="button" class="recargar">Recargar</button>
-        <a class="abrir" target="_blank" rel="noopener">Abrir completa</a></div>
-    </div>
-    <iframe title="Boletín del día" data-src="https://gutierrezeni-png.github.io/centro-eios/boletin/"></iframe>
   </section>
 
-  <section class="app" data-app="pronostico" aria-label="Pronóstico local">
-    <div class="cabeza">
-      <div><h2>Pronóstico local</h2><p>Salina Cruz, San Dionisio y Capitanía, por hora a 72 h</p></div>
-      <div class="acciones"><span class="estado"></span>
-        <button type="button" class="recargar">Recargar</button>
-        <a class="abrir" target="_blank" rel="noopener">Abrir completa</a></div>
-    </div>
-    <iframe title="Pronóstico local" data-src="https://gutierrezeni-png.github.io/panel-presas-semar/pronostico/"></iframe>
-  </section>
+  <div class="cap">Consultar por tema</div>
+  <nav class="temas" id="temas" aria-label="Temas"></nav>
 
-  <section class="app" data-app="presas" aria-label="Presas y ríos">
-    <div class="cabeza">
-      <div><h2>Presas y ríos</h2><p>Nivel de presas de Guerrero, Oaxaca y Chiapas (CONAGUA)</p></div>
-      <div class="acciones"><span class="estado"></span>
-        <button type="button" class="recargar">Recargar</button>
-        <a class="abrir" target="_blank" rel="noopener">Abrir completa</a></div>
-    </div>
-    <iframe title="Presas y ríos" data-src="https://gutierrezeni-png.github.io/panel-presas-semar/"></iframe>
-  </section>
-
-  <section class="app" data-app="mapas" aria-label="Mapas de lluvia y viento">
-    <div class="cabeza">
-      <div><h2>Mapas de lluvia y viento</h2><p>Pronóstico a 4 días y sistemas oceánicos en la jurisdicción</p></div>
-      <div class="acciones"><span class="estado"></span>
-        <button type="button" class="recargar">Recargar</button>
-        <a class="abrir" target="_blank" rel="noopener">Abrir completa</a></div>
-    </div>
-    <iframe title="Mapas de lluvia y viento" data-src="https://gutierrezeni-png.github.io/monitor-mapas-sc/"></iframe>
-  </section>
-
-  <section class="app" data-app="carta" aria-label="Carta sinóptica">
-    <div class="cabeza">
-      <div><h2>Carta sinóptica</h2><p>Sistemas que afectan a México e índice del Tehuantepecer (GFS)</p></div>
-      <div class="acciones"><span class="estado"></span>
-        <button type="button" class="recargar">Recargar</button>
-        <a class="abrir" target="_blank" rel="noopener">Abrir completa</a></div>
-    </div>
-    <iframe title="Carta sinóptica" data-src="https://gutierrezeni-png.github.io/centro-eios/carta/"></iframe>
-  </section>
-  <section class="app" data-app="sugerencias" aria-label="Observaciones y sugerencias">
-    <div class="cabeza">
-      <div><h2>Observaciones y sugerencias</h2><p>Su opinión nos ayuda a mejorar esta versión piloto</p></div>
-    </div>
-    <div class="sug">
-      <h3>¿Qué le parece la app?</h3>
-      <p>Esta es una versión piloto. Cuéntenos qué le resulta útil, qué no se entiende, qué datos no coinciden con lo que
-      usted observa o qué le gustaría que tuviera. Sus comentarios llegan directamente a la E.I.O. Salina Cruz.</p>
-      <div id="formulario"></div>
-    </div>
-  </section>
+  <p class="creditos">
+    Concepto y desarrollo: <b>Tte. Corb. S. Met. Nav. Edgar Escutia Gutiérrez</b><br>
+    Estación de Investigación Oceanográfica de Salina Cruz<br>
+    Producto de apoyo; para avisos oficiales consulte a la Secretaría de Marina y al Servicio Meteorológico Nacional.<br>
+    <span class="piloto">Versión piloto</span>
+    <span class="visitas" id="visitas" hidden></span>
+  </p>
 </main>
+
+<section id="vista" aria-live="polite">
+  <div class="cabeza">
+    <button type="button" class="atras" id="atras" aria-label="Regresar al inicio">‹</button>
+    <span class="mini" id="vIcono"></span>
+    <h2 id="vTitulo"></h2>
+    <span class="pill" id="vEstado" hidden></span>
+  </div>
+  <div class="chips" id="vChips" role="tablist"></div>
+  <div class="marco" id="vMarco"></div>
+  <div class="pie-tema"><button type="button" id="recargar">Recargar</button><a id="abrir" target="_blank" rel="noopener">Abrir completa</a></div>
+</section>
+
+<iframe id="boletinOculto" title="" aria-hidden="true" tabindex="-1"></iframe>
 
 <script>
 // ---- Configuración de comentarios y visitas ----
@@ -281,60 +160,258 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--enfoque); outli
 const FORMULARIO = "https://docs.google.com/forms/d/e/1FAIpQLSe2Cbfo8GdJgIUDgEVf8pk-feeBu1VcjlnnExxue7jG56Itrg/viewform";
 // Código de GoatCounter (por ejemplo "pronostico-eios" si su página es pronostico-eios.goatcounter.com).
 const GOATCOUNTER = "";
-const RECARGA_MIN = 15;   // la app a la vista se recarga sola cada 15 minutos
-const apps = [...document.querySelectorAll(".app")];
-const botones = [...document.querySelectorAll("nav.menu button")];
-const cargadaEn = {};     // cuándo se cargó cada app (las que no se ven no se descargan)
+const RECARGA_MIN = 15;   // el tema a la vista se recarga solo cada 15 minutos
+
+const BASE = location.origin + "/";
+const ENLACE = "https://gutierrezeni-png.github.io/centro-eios/";
+const P_BOLETIN = "centro-eios/boletin/", P_CARTA = "centro-eios/carta/", P_MAPAS = "monitor-mapas-sc/",
+      P_PRONOSTICO = "panel-presas-semar/pronostico/", P_PRESAS = "panel-presas-semar/";
+const COLOR = { verde: "var(--verde)", ambar: "var(--ambar)", naranja: "var(--naranja)", rojo: "var(--rojo)", gris: "var(--gris)", azul: "#4A90D9" };
+
+// ---- Temas y sus pestañas ----
+// Cada pestaña muestra una página existente; con "h2" solo se ven las tarjetas cuyo título coincide.
+const TEMAS = [
+  { id: "boletin", nombre: "Boletín del día", ic: "📋", c: "#C9A227", menu: false, tabs: [
+    { id: "hoy", t: "Hoy", src: P_BOLETIN, h2: [/Salina Cruz ahora/, /^Puertos/] },
+    { id: "espera", t: "Lo que se espera", src: P_BOLETIN, h2: [/Eventos significativos/], renombrar: ["Eventos significativos", "Lo que se espera"] },
+    { id: "compartir", t: "Compartir", src: P_BOLETIN, h2: [/Texto para compartir/] },
+    { id: "avisos", t: "Avisos", src: P_BOLETIN, h2: [/^Avisos/], ver: ["body > p.pie", "#fuentes"] } ] },
+  { id: "viento", nombre: "Viento", ic: "💨", c: "#3FB8AF", tabs: [
+    { id: "ahora", t: "Ahora", src: P_BOLETIN, h2: [/Salina Cruz ahora/] },
+    { id: "tehuantepec", t: "Evento de Tehuantepec", src: P_CARTA, h2: [/Istmo y golfo de Tehuantepec/] },
+    { id: "mapa", t: "Mapa", src: P_MAPAS, ocultar: ["header", ".tarjetas", ".pest", "#sec_log"], clic: "#b_viento" },
+    { id: "hora", t: "Por hora", src: P_PRONOSTICO } ] },
+  { id: "oleaje", nombre: "Oleaje", ic: "🌊", c: "#4A90D9", tabs: [
+    { id: "ahora", t: "Ahora", src: P_CARTA, h2: [/Oleaje ahora/] },
+    { id: "72h", t: "Próximas 72 h", src: P_CARTA, h2: [/Oleaje: altura significativa/] },
+    { id: "mapa", t: "Mapa animado", src: P_CARTA, h2: [/Mapa de oleaje/] },
+    { id: "avisos", t: "Avisos", src: P_CARTA, h2: [/Oleaje: avisos/] } ] },
+  { id: "lluvia", nombre: "Lluvia y humedad", ic: "🌧️", c: "#5AA9D6", tabs: [
+    { id: "mapa", t: "Mapa de lluvia", src: P_MAPAS, ocultar: ["header", ".tarjetas", ".pest", "#sec_log"], clic: "#b_lluvia" },
+    { id: "afluencia", t: "Afluencia de humedad", src: P_CARTA, h2: [/^Afluencia de humedad/] },
+    { id: "capas", t: "Humedad por capas", src: P_CARTA, h2: [/Humedad relativa por capas/] },
+    { id: "rocio", t: "Punto de rocío", src: P_PRONOSTICO } ] },
+  { id: "puertos", nombre: "Puertos", ic: "⚓", c: "#E8A33D", tabs: [
+    { id: "semaforo", t: "Semáforo 72 h", src: P_BOLETIN, h2: [/^Puertos/] },
+    { id: "avisos", t: "Avisos", src: P_BOLETIN, h2: [/^Avisos/], ver: ["body > p.pie"] } ] },
+  { id: "sistemas", nombre: "Sistemas", ic: "🌀", c: "#C9706F", tabs: [
+    { id: "superficie", t: "Carta de superficie", src: P_CARTA, h2: [/Carta de superficie/, /Sistemas en la carta/] },
+    { id: "altura", t: "500 / 250 hPa", src: P_CARTA, h2: [/Niveles medios y altos/] },
+    { id: "ciclones", t: "Ciclones", src: P_MAPAS, sel: ".t", h2: [/Sistemas en la jurisdicción/], ocultar: ["header", ".pest", "#mapa", "#sec_log"] } ] },
+  { id: "porhora", nombre: "Por hora", ic: "🕒", c: "#6CC17B", tabs: [ { id: "tabla", t: "Pronóstico por hora", src: P_PRONOSTICO } ] },
+  { id: "presas", nombre: "Presas y ríos", ic: "💧", c: "#8E7CD6", tabs: [ { id: "panel", t: "Presas y ríos", src: P_PRESAS } ] },
+  { id: "comentarios", nombre: "Comentarios", ic: "✉️", c: "#2A9D96", tabs: [ { id: "form", t: "Enviar comentario", propio: true } ] },
+];
+// Enlaces de la versión anterior (#pronostico, #carta…) siguen funcionando
+const ANTERIORES = { pronostico: "porhora", carta: "sistemas", mapas: "viento/mapa", sugerencias: "comentarios" };
 
 function guardar(c, v) { try { localStorage.setItem(c, v); } catch (e) {} }
-function leer(c) { try { return localStorage.getItem(c); } catch (e) { return null; } }
-function horaLocal(d) {
-  return d.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", timeZone: "America/Mexico_City" });
-}
+function horaLocal(d) { return d.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", timeZone: "America/Mexico_City" }); }
+function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function aviso(texto) { const a = document.createElement("div"); a.className = "aviso"; a.textContent = texto;
+  document.body.appendChild(a); setTimeout(() => a.remove(), 3000); }
 
-function cargar(app) {
-  const marco = app.querySelector("iframe[data-src]");
-  if (!marco) return;   // secciones propias (observaciones y sugerencias)
-  const url = marco.dataset.src;
-  marco.src = url + (url.includes("?") ? "&" : "?") + "t=" + Date.now();  // evita copias viejas
-  cargadaEn[app.dataset.app] = Date.now();
-  app.querySelector(".estado").textContent = "Actualizada " + horaLocal(new Date());
-}
-
-function mostrar(nombre) {
-  const app = apps.find(a => a.dataset.app === nombre) || apps[0];
-  apps.forEach(a => a.classList.toggle("activa", a === app));
-  botones.forEach(b => b.dataset.app === app.dataset.app
-    ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-  const vieja = !cargadaEn[app.dataset.app] || Date.now() - cargadaEn[app.dataset.app] > RECARGA_MIN * 60000;
-  if (vieja) cargar(app);
-  guardar("centro_app", app.dataset.app);
-  contarVisita(app.dataset.app);
-  if (location.hash !== "#" + app.dataset.app) history.replaceState(null, "", "#" + app.dataset.app);
-}
-
-apps.forEach(app => {
-  const marco = app.querySelector("iframe[data-src]");
-  if (!marco) return;
-  app.querySelector(".abrir").href = marco.dataset.src;
-  app.querySelector(".recargar").addEventListener("click", () => cargar(app));
+// ---- Botones redondos del inicio ----
+const nav = document.getElementById("temas");
+TEMAS.filter(t => t.menu !== false).forEach(t => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "tema"; b.dataset.tema = t.id; b.style.setProperty("--c", t.c);
+  b.innerHTML = `<span class="i" aria-hidden="true">${t.ic}<span class="punto"></span></span><span class="n">${esc(t.nombre)}</span><span class="e"></span>`;
+  b.addEventListener("click", () => ir(t.id));
+  nav.appendChild(b);
 });
-botones.forEach(b => b.addEventListener("click", () => mostrar(b.dataset.app)));
-window.addEventListener("hashchange", () => mostrar(location.hash.slice(1)));
-setInterval(() => { const a = apps.find(x => x.classList.contains("activa")); if (a) cargar(a); },
-            RECARGA_MIN * 60 * 1000);
 
-// ---- Observaciones y sugerencias ----
-(function () {
-  const caja = document.getElementById("formulario");
-  if (FORMULARIO) {
-    const f = document.createElement("iframe");
-    f.title = "Formulario de observaciones y sugerencias";
-    f.src = FORMULARIO + (FORMULARIO.includes("?") ? "&" : "?") + "embedded=true";
-    f.loading = "lazy";
-    caja.appendChild(f);
+// ---- Navegación: #inicio, #tema o #tema/pestaña ----
+function ir(ruta) { location.hash = ruta; }
+let actual = null, cargadoEn = 0;
+function rutaActual() {
+  let r = decodeURIComponent(location.hash.slice(1));
+  if (ANTERIORES[r]) r = ANTERIORES[r];
+  const [tema, tab] = r.split("/");
+  return { tema: TEMAS.find(t => t.id === tema), tab };
+}
+function mostrar() {
+  const { tema, tab } = rutaActual();
+  if (!tema) { document.body.classList.remove("en-tema"); actual = null; document.title = "Pronóstico EIOS"; contarVisita("inicio"); return; }
+  const pest = tema.tabs.find(x => x.id === tab) || tema.tabs[0];
+  document.body.classList.add("en-tema");
+  document.title = tema.nombre + " · Pronóstico EIOS";
+  const ic = document.getElementById("vIcono"); ic.textContent = tema.ic; ic.style.setProperty("--c", tema.c);
+  document.getElementById("vTitulo").textContent = tema.nombre;
+  pintarEstado(tema.id);
+  const chips = document.getElementById("vChips");
+  chips.innerHTML = tema.tabs.map(x => `<button type="button" class="chip" role="tab" aria-selected="${x === pest}" data-tab="${x.id}">${esc(x.t)}</button>`).join("");
+  chips.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => history.replaceState(null, "", "#" + tema.id + "/" + c.dataset.tab) || mostrar()));
+  const sel = chips.querySelector('[aria-selected="true"]'); if (sel) sel.scrollIntoView({ block: "nearest", inline: "center" });
+  const clave = tema.id + "/" + pest.id;
+  if (actual !== clave || Date.now() - cargadoEn > RECARGA_MIN * 60000) cargarPestana(pest);
+  actual = clave;
+  contarVisita(clave);
+}
+window.addEventListener("hashchange", mostrar);
+document.getElementById("atras").addEventListener("click", () => ir("inicio"));
+document.getElementById("verBoletin").addEventListener("click", () => ir("boletin"));
+document.getElementById("recargar").addEventListener("click", () => { const { tema, tab } = rutaActual();
+  if (tema) cargarPestana(tema.tabs.find(x => x.id === tab) || tema.tabs[0]); });
+
+// ---- Carga una pestaña: la página existente, mostrando solo lo que corresponde al tema ----
+function cargarPestana(p) {
+  const marco = document.getElementById("vMarco");
+  cargadoEn = Date.now();
+  const abrir = document.getElementById("abrir");
+  if (p.propio) { abrir.hidden = true; marco.innerHTML = formularioHTML(); return; }
+  abrir.hidden = false; abrir.href = BASE + p.src;
+  marco.innerHTML = '<div class="cargando">Cargando…</div>';
+  const f = document.createElement("iframe");
+  f.title = p.t;
+  f.src = BASE + p.src + "?t=" + Date.now();
+  f.addEventListener("load", () => { marco.querySelector(".cargando")?.remove(); filtrar(f, p); });
+  marco.appendChild(f);
+}
+function filtrar(f, p) {
+  let doc; try { doc = f.contentDocument; } catch (e) { return; }   // otra dirección: se ve completa
+  if (!doc) return;
+  const css = doc.createElement("style");
+  css.textContent = (p.h2 || p.ocultar ? "body > h1 { display: none !important; } .tarjeta { overflow-x: auto !important; } " : "") +
+    (p.ocultar || []).map(s => s + " { display: none !important; }").join(" ");
+  doc.head.appendChild(css);
+  // los enlaces internos del boletín ("Ver pronóstico ›", "Ver carta ›") abren el tema correspondiente
+  doc.querySelectorAll("a[data-app]").forEach(a => a.addEventListener("click", ev => { ev.stopImmediatePropagation(); ev.preventDefault();
+    ir(ANTERIORES[a.dataset.app] || a.dataset.app); }, true));
+  const aplicar = () => {
+    if (p.h2) {
+      doc.querySelectorAll(p.sel || ".tarjeta").forEach(el => {
+        const h = el.querySelector("h2");
+        const ok = h && p.h2.some(r => r.test(h.textContent.trim()));
+        el.style.display = ok ? "" : "none";
+        if (ok && p.renombrar && h.firstChild && h.firstChild.nodeType === 3 && h.firstChild.textContent.includes(p.renombrar[0]))
+          h.firstChild.textContent = h.firstChild.textContent.replace(p.renombrar[0], p.renombrar[1]);
+      });
+      doc.querySelectorAll("body > p.nota, body > p.pie").forEach(el => { el.style.display = "none"; });
+      (p.ver || []).forEach(s => doc.querySelectorAll(s).forEach(el => { el.style.display = ""; }));
+    }
+  };
+  aplicar();
+  if (p.clic) { const b = doc.querySelector(p.clic); if (b) b.click(); }
+  // el boletín dibuja sus tarjetas después de cargar datos: se vuelve a filtrar cuando cambian
+  if (p.h2 && "MutationObserver" in window) {
+    let pend = false;
+    new MutationObserver(() => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; aplicar(); }); })
+      .observe(doc.body, { childList: true, subtree: true });
   }
-})();
+}
+function formularioHTML() {
+  return `<div class="sug"><h3>¿Qué le parece la app?</h3>
+    <p>Esta es una versión piloto. Cuéntenos qué le resulta útil, qué no se entiende, qué datos no coinciden con lo que
+    usted observa o qué le gustaría que tuviera. Sus comentarios llegan directamente a la E.I.O. Salina Cruz.</p>
+    ${FORMULARIO ? `<iframe title="Formulario de observaciones y sugerencias" loading="lazy" src="${FORMULARIO}${FORMULARIO.includes("?") ? "&" : "?"}embedded=true"></iframe>`
+                 : '<p>El formulario todavía no está configurado.</p>'}</div>`;
+}
+setInterval(() => { const { tema, tab } = rutaActual(); if (tema && document.visibilityState === "visible")
+  cargarPestana(tema.tabs.find(x => x.id === tab) || tema.tabs[0]); }, RECARGA_MIN * 60000);
+
+// ---- Datos para el boletín del inicio y el estado de cada tema ----
+const ESTADOS = {};   // tema -> { texto, color }
+async function json(url) { try { const r = await fetch(BASE + url + "?t=" + Date.now(), { cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; } }
+function script(url) { return new Promise(res => { const s = document.createElement("script"); s.src = BASE + url + "?t=" + Date.now();
+  s.onload = () => res(true); s.onerror = () => res(false); document.head.appendChild(s); }); }
+async function presas() {
+  try { const r = await fetch(BASE + P_PRESAS + "?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) return null;
+    const doc = new DOMParser().parseFromString(await r.text(), "text/html");
+    const el = doc.getElementById("resumen-presas"); return el ? JSON.parse(el.textContent) : null; } catch (e) { return null; }
+}
+const kmhKt = kt => `${Math.round(kt * 1.852)} km/h (${Math.round(kt)} kt)`;
+const metros = m => `${m.toFixed(1)} m (${Math.round(m * 3.28084)} ft)`;
+function cardinal(g) { if (g == null || isNaN(g)) return "";
+  return ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"][Math.round(g / 22.5) % 16]; }
+function fechaCorta(iso) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("es-MX", { timeZone: "America/Mexico_City", weekday: "short", day: "numeric",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(iso)).map(x => [x.type, x.value]));
+  return `${p.weekday.replace(".", "")} ${p.day} a las ${p.hour}:${p.minute} h`;
+}
+const NIVEL = { abierto: ["Normal", "verde"], precaucion: ["Precaución", "ambar"], menores: ["Posible cierre parcial", "naranja"], mayores: ["Posible cierre", "rojo"] };
+const ORDEN = { abierto: 0, precaucion: 1, menores: 2, mayores: 3 };
+
+async function cargarDatos() {
+  const [C, PZ, LL, okP] = await Promise.all([json(P_CARTA + "resumen.json"), presas(),
+    json(P_MAPAS + "resumen_lluvia.json"), script(P_PRONOSTICO + "pronostico_datos.js")]);
+  // condiciones actuales del pronóstico local de Salina Cruz
+  let a = null;
+  if (okP && typeof PRONOSTICOS !== "undefined" && PRONOSTICOS.salina_cruz) {
+    const s = PRONOSTICOS.salina_cruz.pronostico, t = Date.now();
+    a = s.reduce((m, r) => Math.abs(new Date(r.tiempo) - t) < Math.abs(new Date(m.tiempo) - t) ? r : m, s[0]);
+  }
+  const L = [];
+  // --- viento
+  if (a && a.viento_ms != null) L.push(`💨 Viento ${cardinal(a.viento_dir_deg)} ${kmhKt(a.viento_ms * 1.943844)}, rachas ${kmhKt(a.racha_ms * 1.943844)}`);
+  const T = C && C.tehuantepec;
+  if (T && T.norte) { ESTADOS.viento = { texto: "Evento de Tehuantepec", color: (T.kt_max_72h || T.kt) >= 34 ? "rojo" : "naranja" };
+    L.push(`⚠️ Evento de Tehuantepec en el golfo: ${kmhKt(T.kt)}${T.norte_hasta ? ", hasta el " + fechaCorta(T.norte_hasta) : ""}`); }
+  else if (a && a.viento_ms != null) { const kt = a.viento_ms * 1.943844;
+    ESTADOS.viento = kt >= 22 ? { texto: "Fuerte", color: "naranja" } : kt >= 11 ? { texto: "Moderado", color: "ambar" } : { texto: "Normal", color: "verde" }; }
+  // --- oleaje
+  const O = C && C.oleaje;
+  const bocana = O && O.ahora && O.ahora["Salina Cruz (bocana)"];
+  if (bocana && bocana.hs != null) L.push(`🌊 Oleaje en la bocana de Salina Cruz: ${metros(bocana.hs)}`);
+  if (O) { const alto = (O.avisos || []).length;
+    ESTADOS.oleaje = alto ? { texto: alto === 1 ? "1 aviso" : alto + " avisos", color: "naranja" } : { texto: "Normal", color: "verde" }; }
+  // --- puertos
+  const P = C && C.puertos && C.puertos.puertos;
+  if (P) {
+    const sc = P.find(p => /Salina Cruz/.test(p.nombre));
+    if (sc) { const n = NIVEL[sc.nivel_ahora] || NIVEL.abierto;
+      L.push(`⚓ Puerto Salina Cruz ahora: <span class="pill" style="--c:${COLOR[n[1]]}">${n[0]}</span>`); }
+    const peor = P.reduce((m, p) => ORDEN[p.peor] > ORDEN[m] ? p.peor : m, "abierto");
+    const cuantos = P.filter(p => p.peor === peor).length;
+    const cerr = ((C.oficial && C.oficial.puertos) || []).filter(p => p.estado && p.estado !== "abierto");
+    ESTADOS.puertos = cerr.length ? { texto: cerr.length + (cerr.length === 1 ? " con restricción" : " con restricciones"), color: "rojo" }
+      : peor === "abierto" ? { texto: "Normal", color: "verde" }
+      : { texto: (peor === "precaucion" ? "Precaución" : peor === "menores" ? "Cierre parcial posible" : "Cierre posible") + ` (${cuantos})`, color: NIVEL[peor][1] };
+  }
+  // --- lluvia
+  const lsc = LL && (LL.istmo || []).find(x => /^Salina Cruz/.test(x));
+  const mm = lsc ? parseFloat((lsc.match(/:\s*([\d.]+)\s*mm/) || [])[1]) : null;
+  if (mm != null) { ESTADOS.lluvia = mm >= 10 ? { texto: "Lluvia", color: "naranja" } : mm > 0 ? { texto: "Posible lluvia", color: "ambar" } : { texto: "Sin lluvia", color: "verde" };
+    L.push(`🌧️ Lluvia en Salina Cruz (4 días): ${mm > 0 ? lsc.replace(/^Salina Cruz:\s*/, "") : "sin lluvia significativa"}`); }
+  if (C && (C.humedad || []).length && (!ESTADOS.lluvia || ESTADOS.lluvia.color === "verde")) ESTADOS.lluvia = { texto: "Afluencia de humedad", color: "ambar" };
+  // --- sistemas
+  if (C && C.sistemas) { const cicl = C.sistemas.filter(s => /Tormenta|Huracán|Depresión|Ciclón/.test(s.nombre));
+    const rel = C.sistemas.filter(s => s.relevante);
+    ESTADOS.sistemas = rel.length ? { texto: "Vigilar", color: "rojo" } : cicl.length ? { texto: cicl.length + " ciclón(es) lejos", color: "ambar" } : { texto: "Sin ciclones", color: "verde" }; }
+  // --- presas
+  if (PZ && PZ.conteo) ESTADOS.presas = PZ.conteo.rojo ? { texto: PZ.conteo.rojo + " en alerta", color: "rojo" }
+    : PZ.conteo.amarillo ? { texto: PZ.conteo.amarillo + " en vigilancia", color: "ambar" } : { texto: "Normal", color: "verde" };
+  ESTADOS.porhora = { texto: "72 h", color: "gris" };
+  // --- boletín: la condición más severa
+  const sev = ["verde", "ambar", "naranja", "rojo"];
+  const peorColor = ["viento", "oleaje", "puertos"].map(k => ESTADOS[k] && ESTADOS[k].color).filter(Boolean)
+    .reduce((m, c) => sev.indexOf(c) > sev.indexOf(m) ? c : m, "verde");
+  ESTADOS.boletin = { texto: { verde: "Normal", ambar: "Precaución", naranja: "Atención", rojo: "Riesgo alto" }[peorColor], color: peorColor };
+
+  document.getElementById("bolLineas").innerHTML = L.length ? L.map(x => `<div class="lin">${x}</div>`).join("")
+    : '<div class="lin">Los datos no están disponibles en este momento.</div>';
+  document.getElementById("bolHora").textContent = "actualizado " + horaLocal(new Date());
+  document.querySelectorAll(".tema").forEach(b => { const e = ESTADOS[b.dataset.tema];
+    const punto = b.querySelector(".punto");
+    if (e && e.color !== "gris") { punto.style.setProperty("--e", COLOR[e.color]); punto.style.display = "block"; }
+    b.querySelector(".e").textContent = e ? e.texto : ""; });
+  const { tema } = rutaActual(); if (tema) pintarEstado(tema.id);
+}
+function pintarEstado(id) {
+  const el = document.getElementById("vEstado"), e = ESTADOS[id];
+  if (!e) { el.hidden = true; return; }
+  el.hidden = false; el.textContent = e.texto.toUpperCase(); el.style.setProperty("--c", COLOR[e.color]);
+}
+
+// ---- WhatsApp desde el inicio: usa el texto que arma el boletín ----
+const oculto = document.getElementById("boletinOculto");
+function cargarOculto() { oculto.src = BASE + P_BOLETIN + "?t=" + Date.now(); }
+document.getElementById("waBoletin").addEventListener("click", () => {
+  let texto = "";
+  try { texto = oculto.contentDocument.getElementById("texto").value; } catch (e) {}
+  if (texto && texto.length > 40) window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
+  else ir("boletin/compartir");
+});
 
 // ---- Contador de visitas (GoatCounter: sin cookies, no identifica a las personas) ----
 const contadas = new Set();
@@ -352,35 +429,23 @@ if (GOATCOUNTER) {
   sc.dataset.goatcounter = "https://" + GOATCOUNTER + ".goatcounter.com/count";
   sc.onload = () => { window.goatcounter.count({ path: "/inicio", title: "Apertura de la app" }); };
   document.head.appendChild(sc);
-  // Total de aperturas de la app, para mostrarlo en el menú
   fetch("https://" + GOATCOUNTER + ".goatcounter.com/counter/" + encodeURIComponent("/inicio") + ".json")
     .then(r => r.ok ? r.json() : null)
     .then(d => { if (d && d.count) { const v = document.getElementById("visitas");
-                   v.textContent = "Visitas: " + d.count; v.hidden = false; } })
+                   v.textContent = " · Visitas: " + d.count; v.hidden = false; } })
     .catch(() => {});
 }
 
-// Al abrir: la app del enlace (#carta, #presas…) o la última que se consultó
-mostrar(location.hash.slice(1) || "boletin");
-
-// Compartir: en el celular abre el menú de compartir; en la PC copia el enlace.
-const ENLACE = "https://gutierrezeni-png.github.io/centro-eios/";
-function aviso(texto) {
-  const a = document.createElement("div"); a.className = "aviso"; a.textContent = texto;
-  document.body.appendChild(a); setTimeout(() => a.remove(), 3000);
-}
+// ---- Compartir: en el celular abre el menú de compartir; en la PC copia el enlace ----
 document.getElementById("compartir").addEventListener("click", async () => {
-  const actual = apps.find(x => x.classList.contains("activa"));
-  const url = ENLACE + (actual ? "#" + actual.dataset.app : "");
-  const datos = { title: "Centro meteorológico E.I.O. Salina Cruz",
-                  text: "Boletín del día, pronóstico local, presas y ríos, mapas de lluvia y viento, carta sinóptica y oleaje de Guerrero a Chiapas:",
-                  url };
+  const datos = { title: "Pronóstico EIOS · E.I.O. Salina Cruz",
+                  text: "Boletín del día, viento, oleaje, lluvia, puertos, sistemas y presas de Guerrero a Chiapas:", url: ENLACE };
   if (navigator.share) { try { await navigator.share(datos); } catch (e) {} return; }
-  try { await navigator.clipboard.writeText(url); aviso("Enlace copiado: " + url); }
-  catch (e) { prompt("Copia este enlace:", url); }
+  try { await navigator.clipboard.writeText(ENLACE); aviso("Enlace copiado: " + ENLACE); }
+  catch (e) { prompt("Copia este enlace:", ENLACE); }
 });
 
-// Botón "Instalar app"
+// ---- Botón "Instalar app" ----
 let pedidoInstalar = null;
 const btnInstalar = document.getElementById("instalar");
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); pedidoInstalar = e; btnInstalar.hidden = false; });
@@ -399,9 +464,14 @@ if (esIOS && !yaInstalada) {
 }
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(() => {}); }
 
-// Reloj en hora del Istmo
+// ---- Reloj en hora del Istmo ----
 function tic() { document.getElementById("hora").textContent = horaLocal(new Date()); }
 tic(); setInterval(tic, 30 * 1000);
+
+// ---- Arranque ----
+mostrar();
+cargarDatos(); cargarOculto();
+setInterval(() => { cargarDatos(); cargarOculto(); }, RECARGA_MIN * 60000);
 </script>
 </body>
 </html>
