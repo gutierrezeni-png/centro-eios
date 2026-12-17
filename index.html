@@ -182,7 +182,7 @@ const TEMAS = [
     { id: "mapa", t: "Mapa", src: P_MAPAS, ocultar: ["header", ".tarjetas", ".pest", "#sec_log"], clic: "#b_viento" },
     { id: "hora", t: "Por hora", src: P_PRONOSTICO } ] },
   { id: "oleaje", nombre: "Oleaje", ic: "🌊", c: "#4A90D9", tabs: [
-    { id: "ahora", t: "Ahora", src: P_CARTA, h2: [/Oleaje ahora/] },
+    { id: "ahora", t: "Actual", src: P_CARTA, h2: [/Oleaje (ahora|actual)/] },
     { id: "72h", t: "Próximas 72 h", src: P_CARTA, h2: [/Oleaje: altura significativa/] },
     { id: "mapa", t: "Mapa animado", src: P_CARTA, h2: [/Mapa de oleaje/] },
     { id: "avisos", t: "Avisos", src: P_CARTA, h2: [/Oleaje: avisos/] } ] },
@@ -363,7 +363,7 @@ async function cargarDatos() {
       L.push(`⚓ Puerto Salina Cruz ahora: <span class="pill" style="--c:${COLOR[n[1]]}">${n[0]}</span>`); }
     const peor = P.reduce((m, p) => ORDEN[p.peor] > ORDEN[m] ? p.peor : m, "abierto");
     const cuantos = P.filter(p => p.peor === peor).length;
-    const cerr = ((C.oficial && C.oficial.puertos) || []).filter(p => p.estado && p.estado !== "abierto");
+    const cerr = ((C.oficial && C.oficial.puertos) || []).filter(p => p.estado === "menores" || p.estado === "general");
     ESTADOS.puertos = cerr.length ? { texto: cerr.length + (cerr.length === 1 ? " con restricción" : " con restricciones"), color: "rojo" }
       : peor === "abierto" ? { texto: "Normal", color: "verde" }
       : { texto: (peor === "precaucion" ? "Precaución" : peor === "menores" ? "Cierre parcial posible" : "Cierre posible") + ` (${cuantos})`, color: NIVEL[peor][1] };
