@@ -290,9 +290,19 @@ function filtrar(f, p) {
       });
       doc.querySelectorAll("body > p.nota, body > p.pie").forEach(el => { el.style.display = "none"; });
       (p.ver || []).forEach(s => doc.querySelectorAll(s).forEach(el => { el.style.display = ""; }));
+      // si la página todavía no trae esa sección (p. ej. se agregó y aún no corre el script), se avisa en vez de dejarla en blanco
+      const hay = [...doc.querySelectorAll(p.sel || ".tarjeta")].some(el => el.style.display !== "none");
+      let vacio = doc.getElementById("eiosVacio");
+      if (!hay && !vacio && doc.readyState === "complete") {
+        vacio = doc.createElement("p"); vacio.id = "eiosVacio";
+        vacio.style.cssText = "margin:24px 8px;padding:14px 16px;border:1px dashed #8A9BA8;border-radius:10px;font:15px/1.45 system-ui,sans-serif;opacity:.85";
+        vacio.textContent = "Esta sección todavía no está disponible. Aparecerá con la siguiente actualización automática de los datos.";
+        doc.body.appendChild(vacio);
+      } else if (hay && vacio) vacio.remove();
     }
   };
   aplicar();
+  setTimeout(aplicar, 2500);
   if (p.clic) { const b = doc.querySelector(p.clic); if (b) b.click(); }
   // el boletín dibuja sus tarjetas después de cargar datos: se vuelve a filtrar cuando cambian
   if (p.h2 && "MutationObserver" in window) {
