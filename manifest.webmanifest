@@ -2,13 +2,13 @@
   "id": "./",
   "name": "Pronóstico EIOS · E.I.O. Salina Cruz",
   "short_name": "Pronóstico EIOS",
-  "description": "Pronóstico local, presas y ríos, y mapas de lluvia y viento de Guerrero a Chiapas.",
+  "description": "Boletín del día, viento, oleaje, lluvia, puertos, sistemas, pronóstico por hora y presas de Guerrero a Chiapas.",
   "lang": "es-MX",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0E2A44",
-  "theme_color": "#0E2A44",
+  "background_color": "#071322",
+  "theme_color": "#071322",
   "icons": [
     {
       "src": "icono-192.png",
