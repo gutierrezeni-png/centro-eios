@@ -104,6 +104,7 @@ function partes(iso) {
   return p;
 }
 function fechaLarga(iso) { const p = partes(iso); return `${p.weekday} ${p.day} a las ${p.hour}:${p.minute} h`; }
+function fechaMes(iso) { const p = partes(iso); return `${p.weekday} ${p.day} de ${MESES[+p.month - 1]} a las ${p.hour}:${p.minute} h`; }
 function diaCorto(iso) { const p = partes(iso); return `${p.weekday.slice(0,3)} ${p.day}`; }
 function hora(iso) { const p = partes(iso); return `${p.hour}:${p.minute} h`; }
 function cardinal(g) { if (g == null || isNaN(g)) return "—";
@@ -176,11 +177,20 @@ function pintarAhora(a, C) {
 }
 
 let SEMAR_NIVELES = {}, OFICIAL = {};
-const COLOR_OFICIAL = { abierto:"var(--verde)", menores:"var(--naranja)", general:"var(--rojo)" };
+// los motivos guardados antes decían "aviso por WhatsApp": en la app se muestra como aviso de la Capitanía
+function sinWhatsapp(t) { return String(t || "").replace(/aviso por whatsapp/gi, "aviso de la Capitanía").replace(/ · aviso de la Capitanía/g, ""); }
+const COLOR_OFICIAL = { abierto:"var(--verde)", menores:"var(--naranja)", general:"var(--rojo)", sin_dato:"#7A8B99" };
+// De dónde viene el estado: del portal en vivo, del último estado guardado o de un aviso del grupo de WhatsApp
+function etiquetaOficial(o) {
+  return o.fuente === "whatsapp" ? "Estado de la Capitanía (último aviso)"
+       : o.fuente === "guardado" ? "Último estado oficial conocido (Capitanía)" : "Estado oficial (Capitanía)";
+}
 function lineaEstadoOficial(nombre) {
   const o = OFICIAL[nombre];
   if (!o) return "";
-  return `<div class="oficial"><b>Estado oficial (Capitanía):</b> <span class="pill" style="--c:${COLOR_OFICIAL[o.estado] || "#5A6B79"}">${esc(o.texto)}</span>
+  if (o.vencido) return `<div class="oficial"><b>${etiquetaOficial(o)}:</b> <span class="pill" style="--c:${COLOR_OFICIAL.sin_dato}">${esc(o.texto)}</span>
+    ${esc(o.motivo || "")}</div>`;
+  return `<div class="oficial"><b>${etiquetaOficial(o)}:</b> <span class="pill" style="--c:${COLOR_OFICIAL[o.estado] || "#5A6B79"}">${esc(o.texto)}</span>
     ${o.motivo ? esc(o.motivo) + " · " : ""}${o.actualizado ? "desde el " + esc(fechaLarga(o.actualizado)) : ""}</div>`;
 }
 function lineaOficial(nombre) {
@@ -222,7 +232,20 @@ function revisarVigencia(C, PZ, LL) {
   const edad = iso => iso ? (ahora - new Date(iso)) : Infinity;
   if (!C) viejos.push("la carta sinóptica, el oleaje y el semáforo de puertos (no disponibles)");
   else if (edad(C.generado) > 12 * h) viejos.push(`la carta sinóptica, el oleaje y el semáforo de puertos (desde el ${fechaLarga(C.generado)})`);
-  if (C && C.oficial && edad(C.oficial.consultado) > 6 * h) viejos.push(`el estado oficial de los puertos (consultado el ${fechaLarga(C.oficial.consultado)})`);
+  if (C && C.oficial) {
+    // el portal de SEMAR puede no responder aunque el estado se consulte cada hora: se revisa cuándo respondió
+    const ps = C.oficial.puertos || [], vivo = ps.some(p => p.fuente === "sidapac" || (p.fuente === undefined && !("portal_ok" in p)));
+    const ok = (ps.find(p => p.portal_ok) || {}).portal_ok;
+    if (!vivo && (!ok || edad(ok) > 6 * h)) {
+      // si además el bot de WhatsApp no está conectado, tampoco llegan los avisos de la Capitanía
+      const bot = (ps.find(p => p.bot_whatsapp) || {}).bot_whatsapp;
+      const sinBot = bot && (bot.estado !== "conectado" || edad(bot.revisado) > 2 * h);
+      viejos.push(`el estado oficial de los puertos: el portal de SEMAR no responde${ok ? " desde el " + fechaLarga(ok) : ""}` +
+        (sinBot ? ` y no se han recibido avisos de la Capitanía${bot.desde ? " desde el " + fechaMes(bot.desde) : ""}; se muestra el último estado conocido`
+                : "; se muestra el último estado conocido y los avisos de la Capitanía"));
+    }
+    else if (edad(C.oficial.consultado) > 6 * h) viejos.push(`el estado oficial de los puertos (consultado el ${fechaLarga(C.oficial.consultado)})`);
+  }
   if (typeof PRONOSTICO_GENERADO !== "undefined" && edad(PRONOSTICO_GENERADO) > 12 * h) viejos.push(`el pronóstico local (desde el ${fechaLarga(PRONOSTICO_GENERADO)})`);
   if (PZ && PZ.generado && edad(PZ.generado) > 48 * h) viejos.push(`el nivel de las presas (desde el ${fechaLarga(PZ.generado)})`);
   if (LL && LL.generado && edad(LL.generado) > 24 * h) viejos.push(`la lluvia pronosticada (desde el ${fechaLarga(LL.generado)})`);
@@ -247,7 +270,7 @@ function construir(C, PZ, LL) {
   // --- estado oficial de los puertos (Capitanías)
   if (C && C.oficial) C.oficial.puertos.filter(p => p.estado === "menores" || p.estado === "general").forEach(p => {
     avisos.unshift({ c: p.estado === "general" ? "var(--rojo)" : "var(--naranja)", t: `Puerto de ${p.puerto}: ${p.texto.toLowerCase()} (estado oficial)`,
-                     d: `${p.motivo ? p.motivo + ". " : ""}${p.actualizado ? "Desde el " + fechaLarga(p.actualizado) + "." : ""} Información de la Capitanía de Puerto.` });
+                     d: `${p.motivo ? p.motivo + ". " : ""}${p.actualizado ? "Desde el " + fechaLarga(p.actualizado) + "." : ""} ${p.fuente === "whatsapp" ? "Aviso de la Capitanía de Puerto." : p.fuente === "guardado" ? "Último estado conocido de la Capitanía de Puerto (el portal no responde)." : "Información de la Capitanía de Puerto."}` });
   });
   // --- Aviso de temporal del pronóstico oficial de SEMAR
   if (C && C.semar && C.semar.avisos && C.semar.avisos.length) {
@@ -387,7 +410,9 @@ function textoCompartir(a, C, PZ, LL) {
     L.push(t.replace(/;$/, "."));
     o.avisos.forEach(x => L.push(`• *${x.titulo}:* ${zonaTexto(x.zona)}, hasta ${x.altura}, ${x.cuando ? "el " + x.cuando : "del " + x.desde + " al " + x.hasta}.`));
   }
-  if (C && C.semar) {
+  if (C && C.semar && semarViejo(C.semar)) {
+    L.push(`• *Pronóstico oficial SEMAR:* sin actualizar desde el ${C.semar.emision ? fechaMes(C.semar.emision + "-06:00") : "—"}; no se incluye.`);
+  } else if (C && C.semar) {
     const S = C.semar, g = S.costa.costa_golfo_tehuantepec, ps = S.costa.costa_pacifico_sur;
     const em = S.emision ? ` (emitido el ${fechaLarga(S.emision + "-06:00")})` : "";
     if (g) L.push(`• *Pronóstico oficial SEMAR${em}, costa del golfo de Tehuantepec, próximas 24 h:* ${g.h24.viento_txt}; olas de ${g.h24.olas_txt}.`);
@@ -408,6 +433,9 @@ function textoCompartir(a, C, PZ, LL) {
   return L.join("\n");
 }
 
+// El pronóstico oficial de SEMAR se considera vigente hasta 36 h después de emitido
+function semarViejo(S) { return !S || !S.emision || (Date.now() - new Date(S.emision + "-06:00")) > 36 * 3600e3; }
+
 let ESTADO = {};
 async function cargar() {
   const [C, PZ, LL, okP] = await Promise.all([
@@ -418,7 +446,9 @@ async function cargar() {
   ESTADO = { a, C, PZ, LL };
   const hoy = partes(new Date().toISOString());
   document.getElementById("fechaHoy").textContent = `${hoy.weekday} ${hoy.day} de ${MESES[+hoy.month - 1]} de ${hoy.year} · actualizado a las ${hoy.hour}:${hoy.minute} h`;
-  SEMAR_NIVELES = (C && C.semar && C.semar.niveles) || {};
+  // el pronóstico oficial SEMAR solo se muestra en cada puerto si tiene menos de 36 h
+  SEMAR_NIVELES = (C && C.semar && !semarViejo(C.semar) && C.semar.niveles) || {};
+  ((C && C.oficial && C.oficial.puertos) || []).forEach(p => { p.motivo = sinWhatsapp(p.motivo); });
   OFICIAL = {}; ((C && C.oficial && C.oficial.puertos) || []).forEach(p => { OFICIAL[p.nombre_semaforo] = p; });
   pintarAhora(a, C); pintarPuertos(C && C.puertos); construir(C, PZ, LL);
   const viejos = revisarVigencia(C, PZ, LL);
@@ -428,7 +458,7 @@ async function cargar() {
   const sf = document.getElementById("semarFecha");
   if (C && C.semar && C.semar.emision) {
     const viejo = (Date.now() - new Date(C.semar.emision + "-06:00")) > 36 * 3600e3;
-    sf.innerHTML = `<b>Pronóstico oficial SEMAR:</b> última actualización el ${esc(fechaLarga(C.semar.emision + "-06:00"))}` +
+    sf.innerHTML = `<b>Pronóstico oficial SEMAR:</b> última actualización el ${esc(fechaMes(C.semar.emision + "-06:00"))}` +
       (viejo ? " · sin actualizar en más de 36 h, no se toma en cuenta en los avisos." : ".");
   } else sf.innerHTML = "<b>Pronóstico oficial SEMAR:</b> no disponible.";
   const f = [];
