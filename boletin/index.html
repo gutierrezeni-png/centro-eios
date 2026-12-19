@@ -54,6 +54,27 @@ table.of th { color:var(--tenue); font-weight:600; }
 .oficial { font-size:.8rem; color:var(--tenue); margin-top:3px; } .oficial .pill { font-size:.72rem; padding:0 7px; }
 .tabla { overflow-x:auto; }
 @media (max-width:560px) { .pto { grid-template-columns:1fr; } body { padding:8px; } }
+/* semáforo en tabla */
+table.sem { border-collapse:separate; border-spacing:2px; width:100%; font-size:.84rem; }
+table.sem th { color:var(--tenue); font-size:.7rem; font-weight:600; text-align:center; padding:2px; white-space:nowrap; }
+table.sem th.gr { border-bottom:1px solid var(--linea); padding-bottom:4px; }
+table.sem th.pt { text-align:left; color:var(--texto); font-size:.86rem; padding-right:8px; position:sticky; left:0; background:var(--panel); z-index:1; cursor:pointer; }
+table.sem td.b { text-align:center; font-weight:700; color:#fff; min-width:34px; padding:6px 2px; border-radius:3px; }
+table.sem td.b.precaucion { color:#15212C; }
+table.sem td.est { font-size:.76rem; font-weight:600; white-space:nowrap; padding:0 8px; text-align:left; }
+table.sem tr.fp { cursor:pointer; } table.sem tr.fp:hover th.pt { color:var(--acento); }
+table.sem tr.sel th.pt, table.sem tr.sel td.est { background:color-mix(in srgb, var(--acento) 12%, var(--panel)); }
+table.sem td.det { padding:0; }
+.punto { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; background:var(--c); }
+.detalle { border:1px solid var(--linea); border-left:5px solid var(--c); border-radius:8px; padding:8px 12px; margin:4px 0 8px; }
+.detalle dl { display:grid; grid-template-columns:max-content 1fr; gap:4px 12px; margin:0; font-size:.84rem; }
+.detalle dt { color:var(--tenue); } .detalle dd { margin:0; }
+/* avisos agrupados */
+.grupo { display:flex; align-items:center; gap:8px; margin:14px 0 4px; font-weight:700; font-size:.92rem; }
+.grupo:first-of-type { margin-top:2px; }
+.grupo .n { background:var(--linea); color:var(--tenue); border-radius:9px; padding:0 7px; font-size:.72rem; font-weight:600; }
+.grupo .lin { flex:1; border-bottom:1px solid var(--linea); }
+.etq { display:inline-block; font-size:.7rem; font-weight:700; border-radius:7px; padding:0 7px; margin-right:6px; color:#fff; background:var(--e); vertical-align:1px; }
 </style></head><body>
 <h1>Boletín del día <span class="piloto">Versión piloto</span></h1>
 <p class="sub" id="fechaHoy">—</p>
@@ -66,6 +87,7 @@ table.of th { color:var(--tenue); font-weight:600; }
 <div class="chips" id="chips"></div></div>
 
 <div class="tarjeta"><h2>Puertos: condiciones para la navegación en las próximas 72 h <a data-app="carta">Ver carta ›</a></h2>
+<p class="nota" style="margin:0 0 6px">Número en cada casilla: viento máximo en nudos (kt) en ese periodo de 6 h. Toque un puerto para ver su detalle.</p>
 <div id="puertos"><p class="cargando">Cargando…</p></div>
 <div class="leyenda"><span><i style="background:var(--verde)"></i>Abierto: viento menor de 20 km/h (11 kt) y olas menores de 1.5 m (5 ft)</span>
 <span><i style="background:var(--ambar)"></i>Precaución para embarcaciones menores: viento de 20 a 38 km/h (11 a 21 kt) u olas de 1.5 a 2 m (5 a 7 ft)</span>
@@ -75,6 +97,8 @@ table.of th { color:var(--tenue); font-weight:600; }
 <p class="nota">Pronóstico de condiciones con base en el viento sostenido (GFS) y la altura del oleaje (GFS-Wave) frente a cada
 puerto. Manda la condición más severa entre viento y oleaje. La decisión de cerrar o abrir un puerto
 corresponde al Capitán de Puerto.</p></div>
+
+<div id="avisosNav"></div>
 
 <div class="tarjeta"><h2>Eventos significativos</h2><ul class="tl" id="tl"><li class="cargando">Cargando…</li></ul></div>
 
@@ -166,8 +190,8 @@ function pintarAhora(a, C) {
   const c = [];
   if (C && C.tehuantepec) {
     const t = C.tehuantepec;
-    c.push(t.norte ? `<span class="chip" style="--c:#B5722A">Norte ${esc(t.categoria)} en el golfo: ${velKt(t.kt)}</span>`
-                   : `<span class="chip" style="--c:var(--verde)">Sin evento de Norte</span>`);
+    c.push(t.norte ? `<span class="chip" style="--c:#B5722A">Evento de Tehuantepec ${esc(t.categoria)}: ${velKt(t.kt)}</span>`
+                   : `<span class="chip" style="--c:var(--verde)">Sin evento de Tehuantepec</span>`);
   }
   if (C && C.oleaje && C.oleaje.ahora["Salina Cruz (bocana)"]) {
     const o = C.oleaje.ahora["Salina Cruz (bocana)"];
@@ -200,35 +224,66 @@ function lineaOficial(nombre) {
   return `<div class="oficial">Pronóstico oficial SEMAR (${esc(n.region)}): próximas 24 h ${pill(n.h24)} · de 24 a 48 h ${pill(n.h48)}</div>`;
 }
 
+const CORTO = { abierto:"Abierto", precaucion:"Precaución", menores:"Cierre a menores", mayores:"Cierre total" };
+const CORTO_OFICIAL = { abierto:"Abierto", menores:"Cerrado a menores", general:"Cerrado", sin_dato:"Sin dato" };
+let SEL_PUERTO = null;
+function bloques6h(horas) {
+  // agrupa las horas en bloques de 6 h que empiezan a las 00, 06, 12 y 18 h (hora del centro)
+  const out = [];
+  horas.forEach(h => {
+    const p = partes(h.t), ini = Math.floor(+p.hour / 6) * 6, clave = p.day + "|" + ini;
+    let b = out[out.length - 1];
+    if (!b || b.clave !== clave) { b = { clave, t: h.t, dia: diaCorto(h.t), hora: String(ini).padStart(2, "0"), n: "abierto", kt: 0, hs: null, m: "" }; out.push(b); }
+    if (ORDEN[h.n] > ORDEN[b.n]) { b.n = h.n; b.m = h.m; }
+    b.kt = Math.max(b.kt, h.kt || 0);
+    if (h.hs != null) b.hs = Math.max(b.hs ?? 0, h.hs);
+  });
+  return out.slice(0, 12);
+}
+function textoPeriodos(p) {
+  if (p.ventanas.length)
+    return p.ventanas.map(v => `${esc(v.texto)}${v.motivo ? " por " + v.motivo : ""}: ${esc(fechaLarga(v.desde))} → ${esc(fechaLarga(v.hasta))} (viento de hasta ${velKt(v.max_kt)}${v.max_hs ? ", olas de hasta " + ola(v.max_hs) : ""})`).join("<br>");
+  if (p.peor === "precaucion")
+    return `Precaución para embarcaciones menores: viento de hasta ${velKt(p.kt_max)}${p.hs_max != null ? " y olas de hasta " + ola(p.hs_max) : ""}, sin llegar a condiciones de cierre.`;
+  return `Sin condiciones de cierre previstas. Viento máximo ${velKt(p.kt_max)}${p.hs_max != null ? ", olas de hasta " + ola(p.hs_max) : ""}.`;
+}
 function pintarPuertos(P) {
   const cont = document.getElementById("puertos");
   if (!P) { cont.innerHTML = '<p class="nota">El semáforo de puertos todavía no está disponible.</p>'; return; }
-  cont.innerHTML = P.puertos.map(p => {
-    const ahora = Date.now();
-    const horas = p.horas.filter(h => new Date(h.t) >= ahora - 3600e3).slice(0, 72);
-    let diaPrev = null;
-    const segs = horas.map(h => { const d = partes(h.t).day; const cls = (diaPrev !== null && d !== diaPrev) ? ' class="dia"' : "";
-      diaPrev = d; return `<i${cls} style="background:${COLOR[h.n]}" title="${esc(fechaLarga(h.t))}: viento ${velKt(h.kt)}${h.hs != null ? ", olas " + ola(h.hs) : ""}${h.m ? " (por " + h.m + ")" : ""}"></i>`; }).join("");
-    const diasHtml = (() => { const grupos = []; horas.forEach(h => { const d = diaCorto(h.t);
-      if (!grupos.length || grupos[grupos.length - 1].d !== d) grupos.push({ d, n: 0 }); grupos[grupos.length - 1].n++; });
-      return grupos.map(g => `<span style="flex:${g.n}">${g.n >= 5 ? g.d : ""}</span>`).join(""); })();
-    let txt;
-    if (p.ventanas.length) {
-      txt = p.ventanas.map(v => `${esc(v.texto)}${v.motivo ? " por " + v.motivo : ""} del ${esc(fechaLarga(v.desde))} al ${esc(fechaLarga(v.hasta))} (viento de hasta ${velKt(v.max_kt)}${v.max_hs ? ", olas de hasta " + ola(v.max_hs) : ""})`).join(". ");
-    } else if (p.peor === "precaucion") {
-      txt = `Precaución para embarcaciones menores: viento de hasta ${velKt(p.kt_max)}${p.hs_max != null ? " y olas de hasta " + ola(p.hs_max) : ""}, sin llegar a condiciones de cierre.`;
-    } else { txt = `Sin condiciones de cierre previstas. Viento máximo ${velKt(p.kt_max)}${p.hs_max != null ? ", olas de hasta " + ola(p.hs_max) : ""}.`; }
-    const nivel = P.niveles[p.nivel_ahora];
-    return `<div class="pto"><div class="nom">${esc(p.nombre)}<small>${esc(p.fuente)}</small></div>
-      <div><span class="pill" style="--c:${COLOR[p.nivel_ahora]}">Pronóstico para ahora: ${esc(nivel.texto)}</span>
-      <div class="txt">Viento ${velKt(p.kt_ahora)}${p.beaufort_ahora != null ? " (Beaufort " + p.beaufort_ahora + ")" : ""}${p.hs_ahora != null ? " · olas " + ola(p.hs_ahora) : ""}${p.motivo_ahora ? " · por " + p.motivo_ahora : ""}</div>
-      <div class="barra">${segs}</div><div class="dias">${diasHtml}</div><div class="txt">${txt}</div>${lineaEstadoOficial(p.nombre)}${lineaOficial(p.nombre)}</div></div>`;
+  const ahora = Date.now();
+  const lista = P.puertos.map(p => ({ p, b: bloques6h(p.horas.filter(h => new Date(h.t) >= ahora - 3600e3)) }));
+  const cab = (lista[0] || { b: [] }).b.map(b => `<th>${esc(b.dia)}<br>${b.hora} h</th>`).join("");
+  const nb = (lista[0] || { b: [] }).b.length;
+  const filas = lista.map(({ p, b }, k) => {
+    const o = OFICIAL[p.nombre], sn = SEMAR_NIVELES[p.nombre];
+    const ofi = o ? (o.vencido ? "sin_dato" : o.estado) : null;
+    const celdas = b.map(x => `<td class="b ${x.n}" style="background:${COLOR[x.n]}" title="${esc(x.dia)} ${x.hora} h: ${esc(P.niveles[x.n].texto)} · viento hasta ${velKt(x.kt)}${x.hs != null ? " · olas hasta " + ola(x.hs) : ""}">${Math.round(x.kt)}</td>`).join("");
+    const det = `<tr class="det" ${SEL_PUERTO === p.nombre ? "" : "hidden"}><td class="det" colspan="${nb + 4}"><div class="detalle" style="--c:${COLOR[p.peor] || COLOR.abierto}"><dl>
+      <dt>Ahora</dt><dd>${esc(P.niveles[p.nivel_ahora].texto)} · viento ${velKt(p.kt_ahora)}${p.beaufort_ahora != null ? ", Beaufort " + p.beaufort_ahora : ""}${p.hs_ahora != null ? " · olas " + ola(p.hs_ahora) : ""}${p.motivo_ahora ? " · por " + p.motivo_ahora : ""}</dd>
+      <dt>Próximas 72 h</dt><dd>${textoPeriodos(p)}</dd>
+      ${o ? `<dt>Capitanía</dt><dd>${esc(o.texto)}${o.motivo && !/^aviso de la capitan/i.test(o.motivo) ? " · " + esc(o.motivo) : ""}${o.actualizado && !o.vencido ? ", desde el " + esc(fechaLarga(o.actualizado)) : ""}${o.fuente === "whatsapp" ? " (aviso de la Capitanía)" : o.fuente === "guardado" ? " (último estado conocido)" : ""}</dd>` : ""}
+      ${sn ? `<dt>SEMAR</dt><dd>${esc(sn.region)}: próximas 24 h, ${esc(sn.h24.texto.toLowerCase())}; de 24 a 48 h, ${esc(sn.h48.texto.toLowerCase())}</dd>` : ""}
+      <dt>Datos</dt><dd class="nota">${esc(p.fuente)}</dd></dl></div></td></tr>`;
+    return `<tr class="fp${SEL_PUERTO === p.nombre ? " sel" : ""}" data-n="${esc(p.nombre)}"><th class="pt">${esc(p.nombre)} <span class="nota">▾</span></th>
+      <td class="est"><span class="punto" style="--c:${COLOR[p.nivel_ahora]}"></span>${CORTO[p.nivel_ahora]}</td>${celdas}
+      <td class="est">${ofi ? `<span class="punto" style="--c:${COLOR_OFICIAL[ofi] || "#5A6B79"}"></span>${CORTO_OFICIAL[ofi] || esc(o.texto)}` : '<span class="nota">—</span>'}</td>
+      <td class="est">${sn ? `<span class="punto" style="--c:${COLOR[sn.h24.nivel]}"></span>${CORTO[sn.h24.nivel]}` : '<span class="nota">—</span>'}</td></tr>${det}`;
   }).join("");
+  cont.innerHTML = `<div class="tabla"><table class="sem">
+    <tr><th></th><th class="gr">Ahora</th><th class="gr" colspan="${nb}">Pronóstico cada 6 h</th><th class="gr">Capitanía</th><th class="gr">SEMAR 24 h</th></tr>
+    <tr><th></th><th></th>${cab}<th></th><th></th></tr>${filas}</table></div>`;
+  cont.querySelectorAll("tr.fp").forEach(tr => tr.addEventListener("click", () => {
+    const abierto = !tr.nextElementSibling.hidden;
+    cont.querySelectorAll("tr.det").forEach(d => d.hidden = true);
+    cont.querySelectorAll("tr.fp").forEach(f => f.classList.remove("sel"));
+    SEL_PUERTO = abierto ? null : tr.dataset.n;
+    if (!abierto) { tr.nextElementSibling.hidden = false; tr.classList.add("sel"); }
+  }));
 }
 
 // Aviso de información desactualizada (por ejemplo, si el equipo que la genera se detuvo)
 function revisarVigencia(C, PZ, LL) {
-  const ahora = Date.now(), h = 3600e3, viejos = [];
+  const ahora = Date.now(), h = 3600e3, viejos = [], frases = [];
   const edad = iso => iso ? (ahora - new Date(iso)) : Infinity;
   if (!C) viejos.push("la carta sinóptica, el oleaje y el semáforo de puertos (no disponibles)");
   else if (edad(C.generado) > 12 * h) viejos.push(`la carta sinóptica, el oleaje y el semáforo de puertos (desde el ${fechaLarga(C.generado)})`);
@@ -240,9 +295,9 @@ function revisarVigencia(C, PZ, LL) {
       // si además el bot de WhatsApp no está conectado, tampoco llegan los avisos de la Capitanía
       const bot = (ps.find(p => p.bot_whatsapp) || {}).bot_whatsapp;
       const sinBot = bot && (bot.estado !== "conectado" || edad(bot.revisado) > 2 * h);
-      viejos.push(`el estado oficial de los puertos: el portal de SEMAR no responde${ok ? " desde el " + fechaLarga(ok) : ""}` +
-        (sinBot ? ` y no se han recibido avisos de la Capitanía${bot.desde ? " desde el " + fechaMes(bot.desde) : ""}; se muestra el último estado conocido`
-                : "; se muestra el último estado conocido y los avisos de la Capitanía"));
+      frases.push(`El portal de SEMAR no responde${ok ? " desde el " + fechaLarga(ok) : ""}` +
+        (sinBot ? ` y no se han recibido avisos de la Capitanía${bot.desde ? " desde el " + fechaMes(bot.desde) : ""}: el estado oficial que se muestra es el último conocido.`
+                : ": el estado oficial que se muestra es el último conocido, junto con los avisos de la Capitanía."));
     }
     else if (edad(C.oficial.consultado) > 6 * h) viejos.push(`el estado oficial de los puertos (consultado el ${fechaLarga(C.oficial.consultado)})`);
   }
@@ -250,37 +305,71 @@ function revisarVigencia(C, PZ, LL) {
   if (PZ && PZ.generado && edad(PZ.generado) > 48 * h) viejos.push(`el nivel de las presas (desde el ${fechaLarga(PZ.generado)})`);
   if (LL && LL.generado && edad(LL.generado) > 24 * h) viejos.push(`la lluvia pronosticada (desde el ${fechaLarga(LL.generado)})`);
   const caja = document.getElementById("desactualizado");
-  caja.hidden = !viejos.length;
-  if (viejos.length) caja.innerHTML = `<b>Información desactualizada.</b> No se han actualizado: ${viejos.map(esc).join("; ")}.
-    Tome esos datos solo como referencia.`;
-  return viejos;
+  caja.hidden = !viejos.length && !frases.length;
+  if (!caja.hidden) caja.innerHTML = `<b>Información desactualizada.</b> ${frases.map(esc).join(" ")}` +
+    (viejos.length ? ` No se han actualizado: ${viejos.map(esc).join("; ")}.` : "") + " Tómelo solo como referencia.";
+  return viejos.concat(frases);
+}
+
+// Grupos de avisos, en este orden. "nav": también va en los avisos para la navegación (pestaña Puertos).
+const GRUPOS = [
+  { id:"oficial", t:"⚓ Estado oficial (Capitanía de Puerto)", nav:true },
+  { id:"semar", t:"📄 Pronóstico oficial SEMAR", nav:true },
+  { id:"app", t:"🚤 Pronóstico de la app por tipo de embarcación", nav:true },
+  { id:"eventos", t:"🌬️ Eventos", nav:true },
+  { id:"presas", t:"💧 Presas", nav:false } ];
+const ETQ = { menores:["Menores", "var(--naranja)"], mayores:["Todo tipo", "var(--rojo)"], precaucion:["Menores", "var(--ambar)"] };
+function htmlAvisos(avisos, titulo, soloNav) {
+  const partesHtml = GRUPOS.filter(g => !soloNav || g.nav).map(g => {
+    const xs = avisos.filter(a => a.g === g.id);
+    if (!xs.length) return "";
+    return `<div class="grupo">${g.t}<span class="n">${xs.length}</span><span class="lin"></span></div>` + xs.map(a =>
+      `<div class="aviso" style="--c:${a.c}"><b>${a.etq ? `<span class="etq" style="--e:${ETQ[a.etq][1]}">${ETQ[a.etq][0]}</span>` : ""}${esc(a.t)}</b>${
+        a.lineas ? esc(a.d) + a.lineas.map(l => "<br>• " + esc(l)).join("") : esc(a.d)}${a.n ? `<small>${esc(a.n)}</small>` : ""}</div>`).join("");
+  }).join("");
+  return partesHtml ? `<div class="tarjeta"><h2>${titulo}</h2>${partesHtml}</div>` : "";
 }
 
 function construir(C, PZ, LL) {
-  const avisos = [], eventos = [], lineas = [];
-  // --- puertos
+  const avisos = [], eventos = [];
+  // --- pronóstico de la app: un aviso por puerto y tipo de embarcación, con todos sus periodos
   if (C && C.puertos) {
-    C.puertos.puertos.forEach(p => p.ventanas.forEach(v => {
-      avisos.push({ c: v.tipo === "mayores" ? "var(--rojo)" : "var(--naranja)", t: `${v.texto} en ${p.nombre}`,
-                    d: `${v.motivo ? "Por " + v.motivo + ". " : ""}Del ${fechaLarga(v.desde)} al ${fechaLarga(v.hasta)}, con viento de hasta ${velKt(v.max_kt)}${v.max_hs ? " y olas de hasta " + ola(v.max_hs) : ""}.` });
-      eventos.push({ t: v.desde, c: v.tipo === "mayores" ? "var(--rojo)" : "var(--naranja)", cuando: `${fechaLarga(v.desde)} → ${fechaLarga(v.hasta)}`,
-                     titulo: `${v.texto}: ${p.nombre}`, det: `${v.motivo ? "Por " + v.motivo + ": v" : "V"}iento de hasta ${velKt(v.max_kt)}${v.max_hs ? ", olas de hasta " + ola(v.max_hs) : ""}.` });
-    }));
+    C.puertos.puertos.forEach(p => {
+      ["mayores", "menores"].forEach(tipo => {
+        const vs = p.ventanas.filter(v => (v.tipo || "menores") === tipo);
+        if (!vs.length) return;
+        const motivos = [...new Set(vs.map(v => v.motivo).filter(Boolean))];
+        avisos.push({ g:"app", etq:tipo, c: tipo === "mayores" ? "var(--rojo)" : "var(--naranja)",
+          t: `${vs[0].texto.replace(/ a embarcaciones menores| a todo tipo de embarcaciones/, "")} en ${p.nombre}`,
+          d: `${motivos.length ? "Por " + motivos.join(" y ") + (vs.length > 1 ? ", en " + vs.length + " periodos:" : ".") : ""}`,
+          lineas: vs.map(v => `${fechaLarga(v.desde)} → ${fechaLarga(v.hasta)}: viento de hasta ${velKt(v.max_kt)}${v.max_hs ? ", olas de hasta " + ola(v.max_hs) : ""}.`) });
+      });
+      p.ventanas.forEach(v => eventos.push({ t: v.desde, c: v.tipo === "mayores" ? "var(--rojo)" : "var(--naranja)", cuando: `${fechaLarga(v.desde)} → ${fechaLarga(v.hasta)}`,
+                     titulo: `${v.texto}: ${p.nombre}`, det: `${v.motivo ? "Por " + v.motivo + ": v" : "V"}iento de hasta ${velKt(v.max_kt)}${v.max_hs ? ", olas de hasta " + ola(v.max_hs) : ""}.` }));
+    });
+    const prec = C.puertos.puertos.filter(p => !p.ventanas.length && p.peor === "precaucion");
+    if (prec.length) {
+      const kt = Math.max(...prec.map(p => p.kt_max || 0)), hs = Math.max(...prec.map(p => p.hs_max ?? 0));
+      avisos.push({ g:"app", etq:"precaucion", c:"var(--ambar)", t:`Precaución en ${prec.map(p => p.nombre).join(", ").replace(/, ([^,]*)$/, " y $1")}`,
+                    d:`Viento de hasta ${velKt(kt)}${hs ? " y olas de hasta " + ola(hs) : ""} en algunos periodos, sin llegar a condiciones de cierre.` });
+    }
+    if (!C.puertos.puertos.some(p => p.ventanas.some(v => v.tipo === "mayores")))
+      avisos.push({ g:"app", etq:"mayores", c:"var(--verde)", t:"Sin posibles cierres a embarcaciones mayores",
+                    d:"Ningún puerto alcanza 62 km/h (33.5 kt) de viento ni 4 m (13 ft) de oleaje en las próximas 72 h." });
   }
   // --- estado oficial de los puertos (Capitanías)
   if (C && C.oficial) C.oficial.puertos.filter(p => p.estado === "menores" || p.estado === "general").forEach(p => {
-    avisos.unshift({ c: p.estado === "general" ? "var(--rojo)" : "var(--naranja)", t: `Puerto de ${p.puerto}: ${p.texto.toLowerCase()} (estado oficial)`,
-                     d: `${p.motivo ? p.motivo + ". " : ""}${p.actualizado ? "Desde el " + fechaLarga(p.actualizado) + "." : ""} ${p.fuente === "whatsapp" ? "Aviso de la Capitanía de Puerto." : p.fuente === "guardado" ? "Último estado conocido de la Capitanía de Puerto (el portal no responde)." : "Información de la Capitanía de Puerto."}` });
+    avisos.push({ g:"oficial", c: p.estado === "general" ? "var(--rojo)" : "var(--naranja)", t: `${p.puerto}: ${p.texto.toLowerCase()}`,
+                  d: `${p.motivo && !/^aviso de la capitan/i.test(p.motivo) ? p.motivo + ". " : ""}${p.fuente === "whatsapp" ? "Aviso de la Capitanía de Puerto" : p.fuente === "guardado" ? "Último estado conocido de la Capitanía de Puerto (el portal no responde)" : "Información de la Capitanía de Puerto"}${p.actualizado ? " desde el " + fechaLarga(p.actualizado) : ""}.` });
   });
   // --- Aviso de temporal del pronóstico oficial de SEMAR
-  if (C && C.semar && C.semar.avisos && C.semar.avisos.length) {
+  const semarVigente = C && C.semar && !semarViejo(C.semar);
+  if (semarVigente && C.semar.avisos && C.semar.avisos.length) {
     const S = C.semar;
-    const viejo = S.emision && (Date.now() - new Date(S.emision + "-06:00")) > 36 * 3600e3;
-    if (!viejo) avisos.push({ c: "var(--naranja)", t: "Aviso de temporal (pronóstico meteorológico marino oficial, SEMAR)",
+    avisos.push({ g:"semar", c: "var(--naranja)", t: "Aviso de temporal",
       d: S.avisos.join(" "), n: `Emitido el ${S.emision ? fechaLarga(S.emision + "-06:00") : "—"}${S.vigencia_hasta ? ", válido hasta el " + fechaLarga(S.vigencia_hasta + "-06:00") : ""}.` });
   }
-  // --- pronóstico oficial SEMAR con condiciones de cierre
-  const semarVigente = C && C.semar && !(C.semar.emision && (Date.now() - new Date(C.semar.emision + "-06:00")) > 36 * 3600e3);
+  // --- pronóstico oficial SEMAR con condiciones de cierre (si 24 h y 48 h dicen lo mismo, un solo aviso)
   if (semarVigente && C.semar.niveles) {
     const porRegion = {};
     Object.entries(C.semar.niveles).forEach(([puerto, n]) => ["h24", "h48"].forEach(h => {
@@ -289,31 +378,37 @@ function construir(C, PZ, LL) {
         (porRegion[k] = porRegion[k] || { region: n.region, h, nivel: n[h].nivel, texto: n[h].texto, puertos: [] }).puertos.push(puerto);
       }
     }));
-    Object.values(porRegion).forEach(g => {
+    const lista = Object.values(porRegion).map(g => {
       const reg = Object.values(C.semar.costa).find(r => r.nombre === g.region);
       const p = reg ? reg[g.h] : null;
-      avisos.push({ c: g.nivel === "mayores" ? "var(--rojo)" : "var(--naranja)",
-                    t: `Pronóstico oficial SEMAR: ${g.texto.toLowerCase().replace("posible ", "condiciones de ")} (${g.h === "h24" ? "próximas 24 h" : "de 24 a 48 h"})`,
-                    d: `${g.puertos.join(", ")}. ${g.region}${p ? ": " + p.viento_txt + "; olas " + p.olas_txt : ""}.` });
+      return { ...g, det: `${g.puertos.join(" y ")} (${g.region[0].toLowerCase() + g.region.slice(1)})${p ? ": " + p.viento_txt + "; olas de " + p.olas_txt : ""}.` };
+    });
+    lista.forEach(g => {
+      if (g.h === "h48" && lista.some(x => x.h === "h24" && x.region === g.region && x.nivel === g.nivel && x.det === g.det)) return;
+      const doble = g.h === "h24" && lista.some(x => x.h === "h48" && x.region === g.region && x.nivel === g.nivel && x.det === g.det);
+      avisos.push({ g:"semar", c: g.nivel === "mayores" ? "var(--rojo)" : "var(--naranja)",
+                    t: `${mayus(g.texto.toLowerCase().replace("posible ", "condiciones de "))}: ${doble ? "próximas 48 h" : g.h === "h24" ? "próximas 24 h" : "de 24 a 48 h"}`,
+                    d: g.det });
     });
   }
-  // --- Norte
+  // --- evento de Tehuantepec
   if (C && C.tehuantepec && C.tehuantepec.norte) {
     const t = C.tehuantepec;
     const hasta = t.norte_hasta ? ` Se mantiene hasta el ${fechaLarga(t.norte_hasta)}.` : "";
-    avisos.push({ c:"#B5722A", t:`Evento de Norte en el golfo de Tehuantepec (${t.categoria})`,
+    avisos.push({ g:"eventos", c:"#B5722A", t:`Evento de Tehuantepec (${t.categoria})`,
                   d:`Viento máximo de ${velKt(t.kt)} ${dondeNorte(t)}.${hasta}` });
     eventos.push({ t: new Date().toISOString(), c:"#B5722A", cuando: t.norte_hasta ? `Ahora → ${fechaLarga(t.norte_hasta)}` : "Ahora",
-                   titulo:"Norte en el golfo de Tehuantepec", det:`Viento de hasta ${velKt(t.kt_max_72h ?? t.kt)} ${dondeNorte(t)}. Presión: golfo de México ${t.p_golfo} hPa, golfo de Tehuantepec ${t.p_pacifico} hPa (diferencia ${t.dp > 0 ? "+" : ""}${t.dp} hPa).` });
+                   titulo:"Evento de Tehuantepec", det:`Viento de hasta ${velKt(t.kt_max_72h ?? t.kt)} ${dondeNorte(t)}. Presión: golfo de México ${t.p_golfo} hPa, golfo de Tehuantepec ${t.p_pacifico} hPa (diferencia ${t.dp > 0 ? "+" : ""}${t.dp} hPa).` });
   }
   // --- oleaje
   if (C && C.oleaje) {
     C.oleaje.avisos.forEach(a => {
+      const titulo = a.titulo.replace(/evento de Norte/i, "el evento de Tehuantepec");
       const cuando = a.cuando ? `El ${a.cuando}` : `Del ${a.desde} al ${a.hasta}`;
-      avisos.push({ c: a.tipo === "fondo" ? "#2A7FB5" : a.tipo === "alto" ? "var(--rojo)" : "#B5722A", t: a.titulo,
+      avisos.push({ g:"eventos", c: a.tipo === "fondo" ? "#2A7FB5" : a.tipo === "alto" ? "var(--rojo)" : "#B5722A", t: titulo,
                     d: `${mayus(zonaTexto(a.zona))}: hasta ${a.altura}. ${cuando}.`, n: a.significado });
       eventos.push({ t: null, orden: 1, c: a.tipo === "fondo" ? "#2A7FB5" : "#B5722A", cuando: a.cuando || `${a.desde} → ${a.hasta}`,
-                     titulo: a.titulo, det: `${mayus(zonaTexto(a.zona))}: hasta ${a.altura}.` });
+                     titulo, det: `${mayus(zonaTexto(a.zona))}: hasta ${a.altura}.` });
     });
   }
   // --- humedad
@@ -321,10 +416,10 @@ function construir(C, PZ, LL) {
     eventos.push({ t: g.desde_iso, c:"#2A8F6B", cuando:`${fechaLarga(g.desde_iso)} → ${fechaLarga(g.hasta_iso)}`,
                    titulo:`Afluencia de humedad del ${g.origen}: ${g.capas}`, det:`Sobre ${g.zonaTxt}. Humedad relativa promedio de ${g.hr} %. Favorece nublados y lluvias.` });
   });
-  // --- presas
+  // --- presas (solo en el boletín, no en los avisos para la navegación)
   if (PZ && PZ.conteo && PZ.conteo.rojo) {
     const nombres = PZ.presas.filter(p => p.color === "rojo").map(p => `${p.nombre} (${p.pct}%)`).join(", ");
-    avisos.push({ c:"var(--rojo)", t:`${PZ.conteo.rojo} presa(s) en alerta (95% o más)`, d: nombres });
+    avisos.push({ g:"presas", c:"var(--rojo)", t:`${PZ.conteo.rojo} presa(s) en alerta (95% o más)`, d: nombres });
     eventos.push({ t:null, orden:2, c:"var(--rojo)", cuando:"Vigilar", titulo:`${PZ.conteo.rojo} presa(s) en alerta`,
                    det:`${nombres}. Atentos a desfogues si llueve en las cuencas.` });
   }
@@ -333,14 +428,14 @@ function construir(C, PZ, LL) {
     const top = LL.filas.slice(0, 3).map(f => f.replace(/^\d+\.\s*/, ""));
     eventos.push({ t:null, orden:3, c:"#2A9D96", cuando: "Próximos 4 días", titulo:"Lluvia máxima pronosticada", det: top.join(" · ") });
   }
-  // --- sistemas
+  // --- sistemas cercanos (ciclones): van con los eventos
   if (C && C.sistemas) C.sistemas.filter(s => s.relevante).forEach(s => {
-    avisos.push({ c:"var(--rojo)", t:s.nombre, d:`${s.donde} ${s.que}` });
+    avisos.push({ g:"eventos", c:"var(--rojo)", t:s.nombre, d:`${s.donde} ${s.que}` });
     eventos.push({ t:null, orden:0, c:"var(--rojo)", cuando:"Vigilar", titulo:s.nombre, det:`${s.donde} ${s.que}` });
   });
   eventos.sort((a, b) => (a.t ? 0 : 1) - (b.t ? 0 : 1) || (a.t && b.t ? new Date(a.t) - new Date(b.t) : (a.orden ?? 9) - (b.orden ?? 9)));
-  document.getElementById("avisos").innerHTML = avisos.length
-    ? `<div class="tarjeta"><h2>Avisos</h2>${avisos.map(a => `<div class="aviso" style="--c:${a.c}"><b>${esc(a.t)}</b>${esc(a.d)}${a.n ? `<small>${esc(a.n)}</small>` : ""}</div>`).join("")}</div>` : "";
+  document.getElementById("avisos").innerHTML = htmlAvisos(avisos, "Avisos", false);
+  document.getElementById("avisosNav").innerHTML = htmlAvisos(avisos, "Avisos para la navegación", true);
   document.getElementById("tl").innerHTML = eventos.length
     ? eventos.map(e => `<li class="ev" style="--c:${e.c}"><div class="cuando">${esc(e.cuando)}</div><b>${esc(e.titulo)}</b><span>${esc(e.det)}</span></li>`).join("")
     : '<li class="ev" style="--c:var(--verde)"><b>Sin eventos significativos</b><span>No se prevén condiciones adversas en las próximas 72 horas.</span></li>';
@@ -385,8 +480,8 @@ function textoCompartir(a, C, PZ, LL) {
   if (a) L.push(`• *Salina Cruz ahora:* ${a.temp_c} °C, viento ${cardinal(a.viento_dir_deg)} ${velMs(a.viento_ms)}, racha ${velMs(a.racha_ms)}, humedad ${a.humedad_pct} %, presión ${a.presion_hpa} hPa.`);
   if (C && C.tehuantepec) {
     const t = C.tehuantepec;
-    L.push(t.norte ? `• *Norte en el golfo de Tehuantepec:* viento máximo de ${velKt(t.kt)} ${dondeNorte(t)}.${t.norte_hasta ? ` Se mantiene hasta el ${fechaLarga(t.norte_hasta)}.` : ""}`
-                   : "• Sin evento de Norte en el golfo de Tehuantepec.");
+    L.push(t.norte ? `• *Evento de Tehuantepec:* viento máximo de ${velKt(t.kt)} ${dondeNorte(t)}.${t.norte_hasta ? ` Se mantiene hasta el ${fechaLarga(t.norte_hasta)}.` : ""}`
+                   : "• Sin evento de Tehuantepec en el golfo.");
   }
   if (C && C.oficial) {
     const cerr = C.oficial.puertos.filter(p => p.estado === "menores" || p.estado === "general");
@@ -408,7 +503,7 @@ function textoCompartir(a, C, PZ, LL) {
     if (b) t += ` bocana de Salina Cruz ${ola(b.hs)} ahora;`;
     if (g != null) t += ` en el golfo de Tehuantepec, a unos 130 km al sur de Salina Cruz, hasta ${ola(g)} en las próximas 72 h.`;
     L.push(t.replace(/;$/, "."));
-    o.avisos.forEach(x => L.push(`• *${x.titulo}:* ${zonaTexto(x.zona)}, hasta ${x.altura}, ${x.cuando ? "el " + x.cuando : "del " + x.desde + " al " + x.hasta}.`));
+    o.avisos.forEach(x => L.push(`• *${x.titulo.replace(/evento de Norte/i, "el evento de Tehuantepec")}:* ${zonaTexto(x.zona)}, hasta ${x.altura}, ${x.cuando ? "el " + x.cuando : "del " + x.desde + " al " + x.hasta}.`));
   }
   if (C && C.semar && semarViejo(C.semar)) {
     L.push(`• *Pronóstico oficial SEMAR:* sin actualizar desde el ${C.semar.emision ? fechaMes(C.semar.emision + "-06:00") : "—"}; no se incluye.`);
