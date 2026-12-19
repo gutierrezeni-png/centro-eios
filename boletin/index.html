@@ -36,7 +36,7 @@ h1 { font-size:1.3rem; margin:0; } .sub { color:var(--tenue); font-size:.88rem; 
 .ev { position:relative; margin:0 0 12px; list-style:none; }
 .ev:before { content:""; position:absolute; left:-22px; top:5px; width:12px; height:12px; border-radius:50%; background:var(--c); border:2px solid var(--panel); }
 .ev .cuando { font-size:.78rem; color:var(--tenue); } .ev b { display:block; } .ev span { font-size:.88rem; color:var(--tenue); }
-textarea { width:100%; min-height:260px; border:1px solid var(--linea); border-radius:8px; padding:10px; font:14px/1.45 "Segoe UI", system-ui, sans-serif; background:var(--fondo); color:var(--texto); resize:vertical; }
+textarea { width:100%; min-height:260px; overflow-y:hidden; border:1px solid var(--linea); border-radius:8px; padding:10px; font:14px/1.45 "Segoe UI", system-ui, sans-serif; background:var(--fondo); color:var(--texto); resize:vertical; }
 .fila { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; align-items:center; }
 .fila input { flex:1 1 200px; border:1px solid var(--linea); border-radius:8px; padding:8px; background:var(--panel); color:var(--texto); font:inherit; }
 .boton { border:0; border-radius:10px; padding:10px 16px; font-weight:600; cursor:pointer; font:inherit; font-weight:600; }
@@ -549,6 +549,7 @@ async function cargar() {
   const viejos = revisarVigencia(C, PZ, LL);
   document.getElementById("texto").value = textoCompartir(a, C, PZ, LL) +
     (viejos.length ? "\n\nNota: parte de la información no se ha actualizado recientemente; verifique antes de difundir." : "");
+  ajustarTexto();
   // fecha de la última actualización del pronóstico oficial de SEMAR
   const sf = document.getElementById("semarFecha");
   if (C && C.semar && C.semar.emision) {
@@ -564,6 +565,13 @@ async function cargar() {
   if (PZ && PZ.fecha) f.push(`presas: boletín CONAGUA ${PZ.fecha}`);
   document.getElementById("fuentes").textContent = "Fuentes — " + (f.join(" · ") || "sin datos disponibles");
 }
+// el cuadro del texto crece hasta mostrar todo el contenido (sin barra de desplazamiento)
+function ajustarTexto() {
+  const t = document.getElementById("texto");
+  t.style.height = "auto";
+  t.style.height = (t.scrollHeight + 4) + "px";
+}
+addEventListener("resize", ajustarTexto);
 document.getElementById("btnWa").addEventListener("click", () =>
   window.open("https://wa.me/?text=" + encodeURIComponent(document.getElementById("texto").value), "_blank"));
 document.getElementById("btnCopiar").addEventListener("click", async () => {
