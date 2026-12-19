@@ -175,12 +175,12 @@ const TEMAS = [
     { id: "hoy", t: "Hoy", src: P_BOLETIN, h2: [/Salina Cruz ahora/, /^Puertos/] },
     { id: "espera", t: "Lo que se espera", src: P_BOLETIN, h2: [/Eventos significativos/], renombrar: ["Eventos significativos", "Lo que se espera"] },
     { id: "compartir", t: "Compartir", src: P_BOLETIN, h2: [/Texto para compartir/] },
-    { id: "avisos", t: "Avisos", src: P_BOLETIN, h2: [/^Avisos/], ver: ["body > p.pie", "#fuentes"] } ] },
+    { id: "avisos", t: "Avisos", src: P_BOLETIN, h2: [/^Avisos$/], ver: ["body > p.pie", "#fuentes"] } ] },
   { id: "viento", nombre: "Viento", ic: "💨", c: "#3FB8AF", tabs: [
     { id: "ahora", t: "Ahora", src: P_BOLETIN, h2: [/Salina Cruz ahora/] },
     { id: "tehuantepec", t: "Evento de Tehuantepec", src: P_CARTA, h2: [/Istmo y golfo de Tehuantepec/] },
+    { id: "mapa", t: "En tierra", src: P_MAPAS, ocultar: ["header", ".tarjetas", ".pest", "#sec_log"], clic: "#b_viento" },
     { id: "mar", t: "En el mar", src: P_CARTA, h2: [/^Viento en el mar/] },
-    { id: "mapa", t: "Mapa", src: P_MAPAS, ocultar: ["header", ".tarjetas", ".pest", "#sec_log"], clic: "#b_viento" },
     { id: "hora", t: "Por hora", src: P_PRONOSTICO } ] },
   { id: "oleaje", nombre: "Oleaje", ic: "🌊", c: "#4A90D9", tabs: [
     { id: "ahora", t: "Actual", src: P_CARTA, h2: [/Oleaje (ahora|actual)/] },
@@ -188,23 +188,24 @@ const TEMAS = [
     { id: "mapa", t: "Mapa animado", src: P_CARTA, h2: [/Mapa de oleaje/] },
     { id: "avisos", t: "Avisos", src: P_CARTA, h2: [/Oleaje: avisos/] } ] },
   { id: "lluvia", nombre: "Lluvia y humedad", ic: "🌧️", c: "#5AA9D6", tabs: [
-    { id: "mapa", t: "Mapa de lluvia", src: P_MAPAS, ocultar: ["header", ".tarjetas", ".pest", "#sec_log"], clic: "#b_lluvia" },
+    { id: "mapa", t: "En tierra", src: P_MAPAS, ocultar: ["header", ".tarjetas", ".pest", "#sec_log"], clic: "#b_lluvia" },
+    { id: "mar", t: "En el mar", src: P_CARTA, h2: [/^Lluvia en el mar/] },
     { id: "afluencia", t: "Afluencia de humedad", src: P_CARTA, h2: [/^Afluencia de humedad/] },
-    { id: "capas", t: "Humedad por capas", src: P_CARTA, h2: [/Humedad relativa por capas/] },
-    { id: "rocio", t: "Punto de rocío", src: P_PRONOSTICO } ] },
+    { id: "capas", t: "Humedad por capas y punto de rocío", src: P_CARTA,
+      h2: [/Humedad relativa por capas/, /^Depresión del punto de rocío/, /en superficie \(2 m\)/] } ] },
   { id: "puertos", nombre: "Puertos", ic: "⚓", c: "#E8A33D", tabs: [
     { id: "semaforo", t: "Semáforo 72 h", src: P_BOLETIN, h2: [/^Puertos/] },
-    { id: "avisos", t: "Avisos", src: P_BOLETIN, h2: [/^Avisos/], ver: ["body > p.pie"] } ] },
+    { id: "avisos", t: "Avisos", src: P_BOLETIN, h2: [/^Avisos para la navegación/], ver: ["body > p.pie"] } ] },
   { id: "sistemas", nombre: "Sistemas", ic: "🌀", c: "#C9706F", tabs: [
     { id: "superficie", t: "Carta de superficie", src: P_CARTA, h2: [/Carta de superficie/, /Sistemas en la carta/] },
-    { id: "altura", t: "500 / 250 hPa", src: P_CARTA, h2: [/Niveles medios y altos/] },
+    { id: "altura", t: "250 / 500 hPa", src: P_CARTA, h2: [/^Niveles altos \(250/, /^Niveles medios \(500/, /Niveles medios y altos/] },
     { id: "ciclones", t: "Ciclones", src: P_MAPAS, sel: ".t", h2: [/Sistemas en la jurisdicción/], ocultar: ["header", ".pest", "#mapa", "#sec_log"] } ] },
   { id: "porhora", nombre: "Por hora", ic: "🕒", c: "#6CC17B", tabs: [ { id: "tabla", t: "Pronóstico por hora", src: P_PRONOSTICO } ] },
   { id: "presas", nombre: "Presas y ríos", ic: "💧", c: "#8E7CD6", tabs: [ { id: "panel", t: "Presas y ríos", src: P_PRESAS } ] },
   { id: "comentarios", nombre: "Comentarios", ic: "✉️", c: "#2A9D96", tabs: [ { id: "form", t: "Enviar comentario", propio: true } ] },
 ];
 // Enlaces de la versión anterior (#pronostico, #carta…) siguen funcionando
-const ANTERIORES = { pronostico: "porhora", carta: "sistemas", mapas: "viento/mapa", sugerencias: "comentarios" };
+const ANTERIORES = { "lluvia/rocio": "lluvia/capas", pronostico: "porhora", carta: "sistemas", mapas: "viento/mapa", sugerencias: "comentarios" };
 
 function guardar(c, v) { try { localStorage.setItem(c, v); } catch (e) {} }
 function horaLocal(d) { return d.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", timeZone: "America/Mexico_City" }); }
